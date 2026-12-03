@@ -15,5 +15,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["electron", "src", "tests", "electron.vite.config.ts", "vitest.config.mts"]
+  "include": ["electron", "shared", "src", "tests", "electron.vite.config.ts", "vitest.config.mts"]
 }
