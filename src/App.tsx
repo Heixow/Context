@@ -12,6 +12,7 @@ import SkeletonTimeline from '@/components/SkeletonTimeline'
 import EmptyState from '@/components/EmptyState'
 import ErrorState from '@/components/ErrorState'
 import { useContextData } from '@/hooks/useContextData'
+import type { MockMessage } from '@/mocks/frame'
 
 function getInitialTheme(): Theme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
@@ -36,6 +37,17 @@ export default function App() {
   const frameLabel = data.sessions
     .find((session) => session.active)
     ?.frames?.find((frame) => frame.active)?.label
+
+  const handleToggleDecision = (message: MockMessage) => {
+    if (!message.fingerprint) return
+    data.setDecision({
+      messageId: message.id,
+      fingerprint: message.fingerprint,
+      role: message.originalRole ?? 'assistant',
+      preview: message.preview ?? '',
+      decision: message.dropped ? 'keep' : 'drop'
+    })
+  }
 
   return (
     <div className="app-shell">
@@ -81,7 +93,7 @@ export default function App() {
                   />
                 </div>
               ) : (
-                <Timeline messages={data.frame.messages} />
+                <Timeline messages={data.frame.messages} onToggleDecision={handleToggleDecision} />
               )}
               <Composer />
             </main>

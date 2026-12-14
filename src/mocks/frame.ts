@@ -1,3 +1,5 @@
+import type { MessageRole } from '@shared/types'
+
 export type Role = 'user' | 'assistant'
 
 export type MockBlock =
@@ -13,6 +15,9 @@ export interface MockMessage {
   tokens: number
   blocks: MockBlock[]
   dropped?: boolean
+  fingerprint?: string
+  originalRole?: MessageRole
+  preview?: string
 }
 
 export interface MockSystemBlock {
@@ -151,6 +156,9 @@ export const mockFrame: MockFrame = {
       role: 'user',
       time: '14:31:52',
       tokens: 86,
+      fingerprint: 'mock-fp-1',
+      originalRole: 'user',
+      preview: '帮我检查一下 MessageCard 为什么会重复渲染，并给出修改建议。',
       blocks: [
         { type: 'text', text: '帮我检查一下 MessageCard 为什么会重复渲染，并给出修改建议。' }
       ]
@@ -160,6 +168,9 @@ export const mockFrame: MockFrame = {
       role: 'assistant',
       time: '14:31:58',
       tokens: 1204,
+      fingerprint: 'mock-fp-2',
+      originalRole: 'assistant',
+      preview: '我先看一下组件实现和它的调用链，再定位重复渲染的来源。',
       blocks: [
         { type: 'text', text: '我先看一下组件实现和它的调用链，再定位重复渲染的来源。' },
         {
@@ -175,6 +186,9 @@ export const mockFrame: MockFrame = {
       role: 'user',
       time: '14:32:01',
       tokens: 3110,
+      fingerprint: 'mock-fp-3',
+      originalRole: 'user',
+      preview: '工具结果：MessageCard 文件内容',
       blocks: [
         {
           type: 'tool_result',
@@ -191,6 +205,9 @@ export const mockFrame: MockFrame = {
       time: '14:32:04',
       tokens: 1620,
       dropped: true,
+      fingerprint: 'mock-fp-4',
+      originalRole: 'assistant',
+      preview: '另外我注意到项目里还保留了旧的渲染路径。',
       blocks: [
         {
           type: 'text',
@@ -203,6 +220,9 @@ export const mockFrame: MockFrame = {
       role: 'assistant',
       time: '14:32:06',
       tokens: 2480,
+      fingerprint: 'mock-fp-5',
+      originalRole: 'assistant',
+      preview: '重复渲染的原因是父组件每次渲染都会传入新的内联对象。',
       blocks: [
         {
           type: 'text',

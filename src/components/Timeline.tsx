@@ -5,9 +5,10 @@ import type { MockMessage } from '@/mocks/frame'
 
 interface TimelineProps {
   messages: MockMessage[]
+  onToggleDecision?: (message: MockMessage) => void
 }
 
-export default function Timeline({ messages }: TimelineProps) {
+export default function Timeline({ messages, onToggleDecision }: TimelineProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(-1)
 
@@ -93,7 +94,10 @@ export default function Timeline({ messages }: TimelineProps) {
                   if (element) virtualizer.measureElement(element)
                 }}
               >
-                <MessageCard message={message} />
+                <MessageCard
+                  message={message}
+                  onToggleDecision={onToggleDecision ? () => onToggleDecision(message) : undefined}
+                />
               </div>
             )
           })}

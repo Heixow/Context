@@ -59,13 +59,17 @@ export function blocksToView(blocks: ContentBlock[]): MockBlock[] {
 }
 
 export function messageToView(message: CapturedMessage, dropped: boolean): MockMessage {
+  const textBlock = message.blocks.find((block) => block.type === 'text')
   return {
     id: message.id,
     role: message.role === 'user' ? 'user' : 'assistant',
     time: toTime(message.createdAt),
     tokens: message.tokenEstimate,
     blocks: blocksToView(message.blocks),
-    dropped
+    dropped,
+    fingerprint: message.fingerprint,
+    originalRole: message.role,
+    preview: textBlock && textBlock.type === 'text' ? textBlock.text.slice(0, 80) : ''
   }
 }
 
@@ -79,27 +83,37 @@ function toolToView(tool: ToolDefinition): MockToolDef {
   }
 }
 
+export interface FrameViewOptions {
+  droppedFingerprints?: Set<string>
+  cascadedMessageIds?: Set<string>
+  validationOk?: boolean
+}
+
 export function frameToView(
   frame: CapturedFrame,
   sessionTitle: string,
-  droppedFingerprints: Set<string>
+  options: FrameViewOptions = {}
 ): MockFrame {
+  const droppedFingerprints = options.droppedFingerprints ?? new Set<string>()
+  const cascadedMessageIds = options.cascadedMessageIds ?? new Set<string>()
   const systemText = frame.system ?? ''
   const systemBlocks: MockSystemBlock[] = systemText
     ? [{ id: 'system', label: '系统提示', text: systemText, tokens: estimateTokens(systemText) }]
     : []
   const tools = frame.tools.map(toolToView)
   const messages = frame.messages.map((message) =>
-    messageToView(message, droppedFingerprints.has(message.fingerprint))
+    messageToView(
+      message,
+      droppedFingerprints.has(message.fingerprint) || cascadedMessageIds.has(message.id)
+    )
   )
 
   const systemTokens = systemBlocks.reduce((sum, block) => sum + block.tokens, 0)
   const toolTokens = tools.reduce((sum, tool) => sum + tool.tokens, 0)
   const messageTokens = messages.reduce((sum, message) => sum + message.tokens, 0)
   const total = frame.usage?.totalTokens ?? systemTokens + toolTokens + messageTokens
-  const droppedTokens = messages
-    .filter((message) => message.dropped)
-    .reduce((sum, message) => sum + message.tokens, 0)
+  const droppedMessages = messages.filter((message) => message.dropped)
+  const droppedTokens = droppedMessages.reduce((sum, message) => sum + message.tokens, 0)
   const toolCalls = frame.messages.reduce(
     (sum, message) => sum + message.blocks.filter((block) => block.type === 'tool_call').length,
     0
@@ -115,8 +129,8 @@ export function frameToView(
     tokens: total,
     keptTokens: Math.max(0, total - droppedTokens),
     droppedTokens,
-    matchCount: droppedFingerprints.size,
-    validationOk: true,
+    matchCount: droppedMessages.length,
+    validationOk: options.validationOk ?? true,
     usage: {
       input: frame.usage?.promptTokens ?? total,
       cacheRead: 0,

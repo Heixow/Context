@@ -42,9 +42,10 @@ function renderBlock(block: MockBlock, index: number) {
 
 interface MessageCardProps {
   message: MockMessage
+  onToggleDecision?: () => void
 }
 
-export default function MessageCard({ message }: MessageCardProps) {
+export default function MessageCard({ message, onToggleDecision }: MessageCardProps) {
   return (
     <article className={message.dropped ? 'msg msg-dropped' : 'msg'}>
       <div className="msg-head">
@@ -54,6 +55,16 @@ export default function MessageCard({ message }: MessageCardProps) {
           <span className="drop-tag">已丢弃 · 指纹匹配</span>
         ) : (
           <span className="tok">{formatNumber(message.tokens)} tok</span>
+        )}
+        {onToggleDecision && message.fingerprint && (
+          <button
+            type="button"
+            className={message.dropped ? 'decision-btn decision-on' : 'decision-btn'}
+            aria-pressed={message.dropped ?? false}
+            onClick={onToggleDecision}
+          >
+            {message.dropped ? '恢复' : '丢弃'}
+          </button>
         )}
       </div>
       <div className="msg-body">{message.blocks.map(renderBlock)}</div>

@@ -585,7 +585,9 @@ button {
   border: 1px solid var(--line);
 }
 
-.msg-dropped {
+.msg-dropped .msg-body,
+.msg-dropped .role,
+.msg-dropped .time {
   opacity: 0.55;
 }
 
@@ -611,6 +613,29 @@ button {
   background: var(--drop-bg);
   color: var(--drop-ink);
   font-size: var(--text-2xs);
+}
+
+.decision-btn {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  font-size: var(--text-2xs);
+  color: var(--muted);
+  transition:
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease),
+    background var(--dur-1) var(--ease);
+}
+
+.decision-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.decision-btn.decision-on {
+  border-color: var(--drop-ink);
+  background: var(--drop-bg);
+  color: var(--drop-ink);
 }
 
 .tooluse,

@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { CapturedFrame, FrameSummary, SelectionFile, Session } from '@shared/types'
+import { applyMatches, mergeSelection, validate } from '@shared/lib'
+import type {
+  CapturedFrame,
+  Decision,
+  FrameSummary,
+  MessageRole,
+  SelectionFile,
+  Session
+} from '@shared/types'
 import { frameToView, sessionsToView } from '@/data/adapters'
 import {
   mockFrame,
@@ -21,8 +29,17 @@ export interface ContextData {
   error?: string
   selectSession: (sessionId: string) => void
   selectFrame: (frameId: string) => void
+  setDecision: (input: DecisionInput) => void
   refresh: () => void
   createSession: () => void
+}
+
+export interface DecisionInput {
+  messageId: string
+  fingerprint: string
+  role: MessageRole
+  preview: string
+  decision: Decision
 }
 
 function hasApi(): boolean {
@@ -54,6 +71,10 @@ export function useContextData(): ContextData {
   const [selectedFrameId, setSelectedFrameId] = useState<string | null>(null)
   const [rawFrame, setRawFrame] = useState<CapturedFrame | null>(null)
   const [error, setError] = useState<string | undefined>()
+  const [mockDropped, setMockDropped] = useState<Set<string>>(
+    () =>
+      new Set(mock.frame.messages.filter((message) => message.dropped).map((message) => message.id))
+  )
 
   const sessionRef = useRef<string | null>(null)
   const frameRef = useRef<string | null>(null)
@@ -167,6 +188,32 @@ export function useContextData(): ContextData {
     })()
   }, [fail, forceMock, loadSessions])
 
+  const setDecision = useCallback(
+    (input: DecisionInput) => {
+      if (forceMock) {
+        setMockDropped((previous) => {
+          const next = new Set(previous)
+          if (input.decision === 'drop') next.add(input.messageId)
+          else next.delete(input.messageId)
+          return next
+        })
+        return
+      }
+      const sessionId = sessionRef.current
+      if (!sessionId) return
+      void (async () => {
+        try {
+          const result = await window.api.selection.set({ sessionId, ...input })
+          if (!result.ok) throw new Error(result.error.message)
+          setSelection(result.data)
+        } catch (cause) {
+          fail(cause)
+        }
+      })()
+    },
+    [fail, forceMock]
+  )
+
   useEffect(() => {
     if (!forceMock) void loadSessions()
   }, [forceMock, loadSessions])
@@ -185,18 +232,36 @@ export function useContextData(): ContextData {
     return sessionsToView(sessions, selectedSessionId, frames, selectedFrameId)
   }, [forceMock, mock.sessions, sessions, selectedSessionId, frames, selectedFrameId])
 
+  const mockDisplayFrame = useMemo(() => {
+    const messages = mock.frame.messages.map((message) => ({
+      ...message,
+      dropped: mockDropped.has(message.id)
+    }))
+    const droppedMessages = messages.filter((message) => message.dropped)
+    const droppedTokens = droppedMessages.reduce((sum, message) => sum + message.tokens, 0)
+    return {
+      ...mock.frame,
+      messages,
+      droppedTokens,
+      keptTokens: Math.max(0, mock.frame.tokens - droppedTokens),
+      matchCount: droppedMessages.length
+    }
+  }, [mock.frame, mockDropped])
+
   const displayFrame = useMemo(() => {
-    if (forceMock) return mock.frame
+    if (forceMock) return mockDisplayFrame
     if (!rawFrame) return mockFrame
     const sessionTitle =
       sessions.find((session) => session.id === selectedSessionId)?.title ?? '未命名会话'
-    const dropped = new Set(
-      Object.values(selection?.annotations ?? {})
-        .filter((annotation) => annotation.decision === 'drop')
-        .map((annotation) => annotation.fingerprint)
-    )
-    return frameToView(rawFrame, sessionTitle, dropped)
-  }, [forceMock, mock.frame, rawFrame, sessions, selectedSessionId, selection])
+    const effective = mergeSelection(selection?.annotations ?? {})
+    const match = applyMatches(rawFrame.messages, effective)
+    const validation = validate(match.messages)
+    return frameToView(rawFrame, sessionTitle, {
+      droppedFingerprints: new Set(match.removed),
+      cascadedMessageIds: new Set(match.cascadedIds),
+      validationOk: validation.ok
+    })
+  }, [forceMock, mockDisplayFrame, rawFrame, sessions, selectedSessionId, selection])
 
   return {
     status: forceMock ? 'ready' : status,
@@ -208,6 +273,7 @@ export function useContextData(): ContextData {
     error,
     selectSession,
     selectFrame,
+    setDecision,
     refresh: loadSessions,
     createSession
   }
