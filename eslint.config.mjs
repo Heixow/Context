@@ -5,7 +5,7 @@ import prettier from 'eslint-config-prettier'
 
 export default [
   {
-    ignores: ['out/**', 'dist/**', 'node_modules/**', 'captures/**', 'package-lock.json']
+    ignores: ['out/**', 'dist/**', 'node_modules/**', 'captures/**', '.tmp/**', 'package-lock.json']
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

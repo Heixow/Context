@@ -15,6 +15,20 @@ export interface MockMessage {
   dropped?: boolean
 }
 
+export interface MockSystemBlock {
+  id: string
+  label: string
+  text: string
+  tokens: number
+}
+
+export interface MockToolDef {
+  name: string
+  description: string
+  schema: string
+  tokens: number
+}
+
 export interface MockFrame {
   id: string
   title: string
@@ -29,6 +43,8 @@ export interface MockFrame {
   validationOk: boolean
   usage: { input: number; cacheRead: number; cacheCreation: number }
   composition: { system: number; tools: number; messages: number }
+  system: MockSystemBlock[]
+  tools: MockToolDef[]
   messages: MockMessage[]
 }
 
@@ -71,6 +87,48 @@ export const sessions: MockSession[] = [
   }
 ]
 
+export const mockSystemBlocks: MockSystemBlock[] = [
+  {
+    id: 'sys-1',
+    label: '系统提示',
+    text: '你是 Claude Code，一个运行在终端里的软件工程助手。回答保持简洁，先读代码再改代码。',
+    tokens: 1840
+  },
+  {
+    id: 'sys-2',
+    label: '环境信息',
+    text: '工作目录 C:\\Users\\DELL\\Desktop\\CA；平台 win32；Git 仓库 main 分支；Node 26.6。',
+    tokens: 812
+  },
+  {
+    id: 'sys-3',
+    label: '行为约束',
+    text: '不泄露密钥；不执行破坏性命令；修改前先确认；输出使用 Markdown。',
+    tokens: 452
+  }
+]
+
+export const mockTools: MockToolDef[] = [
+  {
+    name: 'Read',
+    description: '读取文件内容，支持偏移与行数限制。',
+    schema: '{ "file_path": "string", "offset": "number?", "limit": "number?" }',
+    tokens: 1240
+  },
+  {
+    name: 'Edit',
+    description: '对文件做精确字符串替换。',
+    schema: '{ "file_path": "string", "old_string": "string", "new_string": "string" }',
+    tokens: 1100
+  },
+  {
+    name: 'Bash',
+    description: '执行 shell 命令并返回输出。',
+    schema: '{ "command": "string", "timeout": "number?" }',
+    tokens: 756
+  }
+]
+
 export const mockFrame: MockFrame = {
   id: 'frame-12',
   title: '上下文压缩分析',
@@ -85,6 +143,8 @@ export const mockFrame: MockFrame = {
   validationOk: true,
   usage: { input: 18432, cacheRead: 2048, cacheCreation: 0 },
   composition: { system: 3104, tools: 3096, messages: 12232 },
+  system: mockSystemBlocks,
+  tools: mockTools,
   messages: [
     {
       id: 'msg-1',

@@ -1,14 +1,19 @@
-import type { MockFrame } from '@/mocks/frame'
+import { useState } from 'react'
+import type { MockFrame, MockSystemBlock, MockToolDef } from '@/mocks/frame'
 import { formatNumber, formatPercent } from '@/utils/format'
 
 const RADIUS = 34
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
-interface InspectorProps {
-  frame: MockFrame
-}
+type Tab = 'overview' | 'system' | 'tools'
 
-export default function Inspector({ frame }: InspectorProps) {
+const tabs: Array<{ key: Tab; label: string }> = [
+  { key: 'overview', label: '概览' },
+  { key: 'system', label: 'SYSTEM' },
+  { key: 'tools', label: 'TOOLS' }
+]
+
+function Overview({ frame }: { frame: MockFrame }) {
   const ratio = frame.keptTokens / frame.tokens
   const offset = CIRCUMFERENCE * (1 - ratio)
   const composition = [
@@ -18,15 +23,7 @@ export default function Inspector({ frame }: InspectorProps) {
   ]
 
   return (
-    <aside className="inspector" aria-label="上下文检查器">
-      <div className="tabs">
-        <button type="button" className="tab-on">
-          概览
-        </button>
-        <button type="button">SYSTEM</button>
-        <button type="button">TOOLS</button>
-      </div>
-
+    <div className="inspector-body">
       <div className="gauge-row">
         <div className="gauge">
           <svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true">
@@ -127,6 +124,72 @@ export default function Inspector({ frame }: InspectorProps) {
           <span>{formatNumber(frame.usage.cacheCreation)}</span>
         </div>
       </div>
+    </div>
+  )
+}
+
+function SystemPanel({ blocks }: { blocks: MockSystemBlock[] }) {
+  return (
+    <div className="inspector-body" role="tabpanel" aria-label="SYSTEM 面板">
+      {blocks.map((block) => (
+        <div className="inspector-item" key={block.id}>
+          <div className="inspector-item-head">
+            <span>{block.label}</span>
+            <span className="num">{formatNumber(block.tokens)}</span>
+          </div>
+          <p className="inspector-text">{block.text}</p>
+        </div>
+      ))}
+      <div className="inspector-note">SYSTEM 恒保留，不参与丢弃。</div>
+    </div>
+  )
+}
+
+function ToolsPanel({ tools }: { tools: MockToolDef[] }) {
+  return (
+    <div className="inspector-body" role="tabpanel" aria-label="TOOLS 面板">
+      {tools.map((tool) => (
+        <div className="inspector-item" key={tool.name}>
+          <div className="inspector-item-head">
+            <span className="tool-name">{tool.name}</span>
+            <span className="num">{formatNumber(tool.tokens)}</span>
+          </div>
+          <p className="inspector-text">{tool.description}</p>
+          <pre className="code inspector-code">{tool.schema}</pre>
+        </div>
+      ))}
+      <div className="inspector-note">TOOLS 定义恒保留；移除工具会导致对应调用无法解析。</div>
+    </div>
+  )
+}
+
+interface InspectorProps {
+  frame: MockFrame
+}
+
+export default function Inspector({ frame }: InspectorProps) {
+  const [tab, setTab] = useState<Tab>('overview')
+
+  return (
+    <aside className="inspector" aria-label="上下文检查器">
+      <div className="tabs" role="tablist" aria-label="检查器视图">
+        {tabs.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.key}
+            className={tab === item.key ? 'tab-on' : undefined}
+            onClick={() => setTab(item.key)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'overview' && <Overview frame={frame} />}
+      {tab === 'system' && <SystemPanel blocks={frame.system} />}
+      {tab === 'tools' && <ToolsPanel tools={frame.tools} />}
     </aside>
   )
 }

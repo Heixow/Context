@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import MessageCard from '@/components/MessageCard'
 import type { MockMessage } from '@/mocks/frame'
 
@@ -6,15 +8,97 @@ interface TimelineProps {
 }
 
 export default function Timeline({ messages }: TimelineProps) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [activeIndex, setActiveIndex] = useState(-1)
+
+  const virtualizer = useVirtualizer({
+    count: messages.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => 150,
+    overscan: 6
+  })
+
+  useEffect(() => {
+    if (activeIndex < 0) return
+    virtualizer.scrollToIndex(activeIndex, { align: 'auto' })
+    const frameId = requestAnimationFrame(() => {
+      const element = scrollRef.current?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`)
+      element?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(frameId)
+  }, [activeIndex, virtualizer])
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const last = messages.length - 1
+    let next: number
+
+    switch (event.key) {
+      case 'ArrowDown':
+      case 'j':
+        next = Math.min(last, activeIndex + 1)
+        break
+      case 'ArrowUp':
+      case 'k':
+        next = Math.max(0, activeIndex - 1)
+        break
+      case 'Home':
+        next = 0
+        break
+      case 'End':
+        next = last
+        break
+      case 'PageDown':
+        next = Math.min(last, activeIndex + 8)
+        break
+      case 'PageUp':
+        next = Math.max(0, activeIndex - 8)
+        break
+      default:
+        return
+    }
+
+    event.preventDefault()
+    setActiveIndex(next)
+  }
+
   return (
     <div className="timeline">
       <div className="sysbar">
         <span>SYSTEM + TOOLS · 6,200 tokens · 恒保留</span>
-        <span>展开</span>
+        <span>{messages.length} 条消息 · J/K 浏览</span>
       </div>
-      {messages.map((message) => (
-        <MessageCard key={message.id} message={message} />
-      ))}
+      <div
+        className="timeline-scroll"
+        ref={scrollRef}
+        tabIndex={0}
+        role="list"
+        aria-label="消息时间线"
+        onKeyDown={handleKeyDown}
+      >
+        <div className="timeline-inner" style={{ height: virtualizer.getTotalSize() }}>
+          {virtualizer.getVirtualItems().map((item) => {
+            const message = messages[item.index]
+            const active = item.index === activeIndex
+            return (
+              <div
+                key={message.id}
+                data-index={item.index}
+                role="listitem"
+                tabIndex={active ? 0 : -1}
+                className={active ? 'timeline-item timeline-item-active' : 'timeline-item'}
+                style={{ transform: `translateY(${item.start}px)` }}
+                onFocus={() => setActiveIndex(item.index)}
+                onClick={() => setActiveIndex(item.index)}
+                ref={(element) => {
+                  if (element) virtualizer.measureElement(element)
+                }}
+              >
+                <MessageCard message={message} />
+              </div>
+            )
+          })}
+        </div>
+      </div>
     </div>
   )
 }
