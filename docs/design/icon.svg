@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="36%" r="62%">
+      <stop offset="0" stop-color="#F5B94C" stop-opacity="0.16" />
+      <stop offset="1" stop-color="#F5B94C" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="#0A0F14" />
+  <rect
+    x="65"
+    y="65"
+    width="894"
+    height="894"
+    rx="199"
+    fill="none"
+    stroke="#F5B94C"
+    stroke-opacity="0.22"
+    stroke-width="2"
+  />
+  <rect x="120" y="120" width="784" height="784" rx="140" fill="url(#glow)" />
+
+  <path
+    d="M256 352 L352 256 H768 V672 L672 768 H256 Z"
+    fill="none"
+    stroke="#F5B94C"
+    stroke-width="64"
+    stroke-linejoin="miter"
+  />
+
+  <rect x="352" y="380" width="320" height="72" fill="#F5B94C" />
+  <rect x="352" y="476" width="104" height="72" fill="#F5B94C" />
+  <rect x="568" y="476" width="104" height="72" fill="#F5B94C" fill-opacity="0.3" />
+  <rect x="352" y="572" width="240" height="72" fill="#F5B94C" />
+
+  <rect
+    x="480"
+    y="480"
+    width="64"
+    height="64"
+    transform="rotate(45 512 512)"
+    fill="#0A0F14"
+    stroke="#F5B94C"
+    stroke-width="14"
+  />
+</svg>
