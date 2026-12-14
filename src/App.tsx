@@ -17,26 +17,53 @@ import { useContextData } from '@/hooks/useContextData'
 import type { MockMessage } from '@/mocks/frame'
 
 function getInitialTheme(): Theme {
+  try {
+    const stored = window.localStorage.getItem('acv-theme')
+    if (stored === 'light' || stored === 'dark') return stored
+  } catch {
+    // file:// 环境下 localStorage 可能不可用
+  }
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-function navigate(query: string): void {
-  window.location.href = window.location.pathname + query
+function updateViewQuery(view: string | null): void {
+  const params = new URLSearchParams(window.location.search)
+  if (view) params.set('view', view)
+  else params.delete('view')
+  const query = params.toString()
+  window.history.replaceState({}, '', `${window.location.pathname}${query ? `?${query}` : ''}`)
 }
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
+  const [view, setView] = useState<string | null>(() =>
+    new URLSearchParams(window.location.search).get('view')
+  )
   const [exportOpen, setExportOpen] = useState(false)
   const data = useContextData()
   const params = new URLSearchParams(window.location.search)
-  const view = params.get('view')
   const status = params.get('state') ?? data.status
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    try {
+      window.localStorage.setItem('acv-theme', theme)
+    } catch {
+      // 无法持久化时仅本次会话生效
+    }
   }, [theme])
 
   const toggleTheme = () => setTheme((value) => (value === 'dark' ? 'light' : 'dark'))
+
+  const openKit = () => {
+    setView('kit')
+    updateViewQuery('kit')
+  }
+
+  const exitKit = () => {
+    setView(null)
+    updateViewQuery(null)
+  }
   const frameLabel = data.sessions
     .find((session) => session.active)
     ?.frames?.find((frame) => frame.active)?.label
@@ -76,7 +103,7 @@ export default function App() {
   return (
     <div className="app-shell">
       {view === 'kit' ? (
-        <KitchenSink theme={theme} onToggleTheme={toggleTheme} onExit={() => navigate('')} />
+        <KitchenSink theme={theme} onToggleTheme={toggleTheme} onExit={exitKit} />
       ) : (
         <>
           <Titlebar
@@ -85,7 +112,7 @@ export default function App() {
             model={data.frame.model}
             onToggleTheme={toggleTheme}
             onChangePolicy={data.setPolicy}
-            onOpenKit={() => navigate('?view=kit')}
+            onOpenKit={openKit}
             onOpenExport={() => setExportOpen(true)}
             frameLabel={frameLabel}
           />
@@ -121,7 +148,7 @@ export default function App() {
                     title="还没有捕获"
                     description="发起一次对话，或把客户端指向本地代理，捕获会出现在这里。"
                     actionLabel={data.isMock ? '打开组件图鉴' : '新建会话'}
-                    onAction={data.isMock ? () => navigate('?view=kit') : data.createSession}
+                    onAction={data.isMock ? openKit : data.createSession}
                   />
                 </div>
               ) : status === 'no-frames' ? (
