@@ -14,7 +14,8 @@ export default function FrameHeader({ frame }: FrameHeaderProps) {
       <div>
         <h1>{frame.title}</h1>
         <div className="meta">
-          帧 #12 · {frame.time} · {frame.toolCalls} 条工具调用 · {frame.stream ? '流式' : '非流式'}
+          帧 {frame.id} · {frame.time} · {frame.toolCalls} 条工具调用 ·{' '}
+          {frame.stream ? '流式' : '非流式'}
         </div>
       </div>
       <div className="tokens">

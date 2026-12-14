@@ -271,6 +271,13 @@ button {
   width: 100%;
 }
 
+.sess-main {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+}
+
 .sess:hover {
   border-color: var(--accent);
 }
@@ -305,11 +312,17 @@ button {
 .frame {
   display: flex;
   justify-content: space-between;
+  width: 100%;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   color: var(--muted);
   padding: 4px 6px;
   border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+.frame:hover {
+  background: var(--panel-2);
 }
 
 .frame-on {

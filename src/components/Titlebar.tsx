@@ -6,9 +6,10 @@ interface TitlebarProps {
   theme: Theme
   onToggleTheme: () => void
   onOpenKit: () => void
+  frameLabel?: string
 }
 
-export default function Titlebar({ theme, onToggleTheme, onOpenKit }: TitlebarProps) {
+export default function Titlebar({ theme, onToggleTheme, onOpenKit, frameLabel }: TitlebarProps) {
   const [mode, setMode] = useState<'auto' | 'suggest'>('auto')
 
   return (
@@ -18,7 +19,7 @@ export default function Titlebar({ theme, onToggleTheme, onOpenKit }: TitlebarPr
         Agent Context Visualizer
       </div>
       <div className="crumbs">
-        当前会话 <span aria-hidden="true">›</span> <b>帧 #12</b>
+        当前帧 <span aria-hidden="true">›</span> <b>{frameLabel ?? '—'}</b>
       </div>
       <div className="actions">
         <span className="chip">Anthropic · claude-sonnet-5</span>

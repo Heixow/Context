@@ -1,7 +1,13 @@
-import { sessions } from '@/mocks/frame'
+import type { MockSession } from '@/mocks/frame'
 import { formatNumber } from '@/utils/format'
 
-export default function Sidebar() {
+interface SidebarProps {
+  sessions: MockSession[]
+  onSelectSession: (sessionId: string) => void
+  onSelectFrame: (frameId: string) => void
+}
+
+export default function Sidebar({ sessions, onSelectSession, onSelectFrame }: SidebarProps) {
   return (
     <aside className="sidebar" aria-label="会话列表">
       <div className="side-head">
@@ -15,20 +21,29 @@ export default function Sidebar() {
 
       {sessions.map((session) => (
         <div key={session.id} className={session.active ? 'sess sess-on' : 'sess'}>
-          <div className="sess-title">{session.title}</div>
-          <div className="sess-meta">{session.meta}</div>
-          {session.frames && (
+          <button type="button" className="sess-main" onClick={() => onSelectSession(session.id)}>
+            <div className="sess-title">{session.title}</div>
+            <div className="sess-meta">{session.meta}</div>
+          </button>
+          {session.frames && session.frames.length > 0 && (
             <div className="frames">
               {session.frames.map((frame) => (
-                <div key={frame.id} className={frame.active ? 'frame frame-on' : 'frame'}>
+                <button
+                  key={frame.id}
+                  type="button"
+                  className={frame.active ? 'frame frame-on' : 'frame'}
+                  onClick={() => onSelectFrame(frame.id)}
+                >
                   <span>{frame.label}</span>
                   <span>{formatNumber(frame.tokens)}</span>
-                </div>
+                </button>
               ))}
             </div>
           )}
         </div>
       ))}
+
+      {sessions.length === 0 && <div className="sess-meta">暂无会话</div>}
 
       <div className="side-foot">
         <span className="dot" aria-hidden="true" />

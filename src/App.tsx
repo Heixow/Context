@@ -11,16 +11,10 @@ import KitchenSink from '@/components/KitchenSink'
 import SkeletonTimeline from '@/components/SkeletonTimeline'
 import EmptyState from '@/components/EmptyState'
 import ErrorState from '@/components/ErrorState'
-import { mockFrame, type MockFrame } from '@/mocks/frame'
-import { makeStressFrame } from '@/mocks/stress'
+import { useContextData } from '@/hooks/useContextData'
 
 function getInitialTheme(): Theme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
-
-function getFrame(): MockFrame {
-  const stress = Number(new URLSearchParams(window.location.search).get('stress'))
-  return Number.isFinite(stress) && stress > 0 ? makeStressFrame(Math.min(stress, 2000)) : mockFrame
 }
 
 function navigate(query: string): void {
@@ -29,16 +23,19 @@ function navigate(query: string): void {
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
-  const [frame] = useState<MockFrame>(getFrame)
+  const data = useContextData()
   const params = new URLSearchParams(window.location.search)
   const view = params.get('view')
-  const state = params.get('state')
+  const status = params.get('state') ?? data.status
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
 
   const toggleTheme = () => setTheme((value) => (value === 'dark' ? 'light' : 'dark'))
+  const frameLabel = data.sessions
+    .find((session) => session.active)
+    ?.frames?.find((frame) => frame.active)?.label
 
   return (
     <div className="app-shell">
@@ -50,42 +47,47 @@ export default function App() {
             theme={theme}
             onToggleTheme={toggleTheme}
             onOpenKit={() => navigate('?view=kit')}
+            frameLabel={frameLabel}
           />
-          <TelemetryBar frame={frame} />
+          <TelemetryBar frame={data.frame} frameLabel={frameLabel} isMock={data.isMock} />
           <div className="workspace">
-            <Sidebar />
+            <Sidebar
+              sessions={data.sessions}
+              onSelectSession={data.selectSession}
+              onSelectFrame={data.selectFrame}
+            />
             <main className="main-column">
-              <FrameHeader frame={frame} />
-              {state === 'loading' ? (
+              <FrameHeader frame={data.frame} />
+              {status === 'loading' ? (
                 <div className="state-wrap">
                   <SkeletonTimeline rows={6} />
                 </div>
-              ) : state === 'empty' ? (
+              ) : status === 'empty' ? (
                 <div className="state-wrap">
                   <EmptyState
                     title="还没有捕获"
-                    description="把客户端指向 127.0.0.1:8787，或在应用内发起一次对话。"
-                    actionLabel="打开组件图鉴"
-                    onAction={() => navigate('?view=kit')}
+                    description="发起一次对话，或把客户端指向本地代理，捕获会出现在这里。"
+                    actionLabel={data.isMock ? '打开组件图鉴' : '新建会话'}
+                    onAction={data.isMock ? () => navigate('?view=kit') : data.createSession}
                   />
                 </div>
-              ) : state === 'error' ? (
+              ) : status === 'error' ? (
                 <div className="state-wrap">
                   <ErrorState
-                    title="配对校验未通过"
-                    description="tool_use 已被丢弃，但对应的 tool_result 仍在保留集合中。"
-                    actionLabel="重新加载"
-                    onAction={() => window.location.reload()}
+                    title="加载失败"
+                    description={data.error ?? '无法读取会话数据。'}
+                    actionLabel="重试"
+                    onAction={data.refresh}
                   />
                 </div>
               ) : (
-                <Timeline messages={frame.messages} />
+                <Timeline messages={data.frame.messages} />
               )}
               <Composer />
             </main>
-            <Inspector frame={frame} />
+            <Inspector frame={data.frame} />
           </div>
-          <StatusBar frame={frame} />
+          <StatusBar frame={data.frame} isMock={data.isMock} />
         </>
       )}
     </div>
