@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, resolve, sep } from 'node:path'
 import { AppError } from './errors'
 
@@ -95,10 +95,18 @@ export class JsonFileStore {
     const serialized = `${JSON.stringify(value, null, 2)}\n`
     try {
       await writeFile(temp, serialized, 'utf8')
-      await this.renameWithRetry(temp, file)
+      try {
+        await this.renameWithRetry(temp, file)
+      } catch (error) {
+        // Windows 上 AppData 被重定向到其他卷时，同目录 rename 也可能返回 EXDEV。
+        if ((error as NodeJS.ErrnoException | undefined)?.code !== 'EXDEV') throw error
+        await this.copyWithRetry(temp, file)
+      }
+      await rm(temp, { force: true }).catch(() => undefined)
     } catch (error) {
       await rm(temp, { force: true }).catch(() => undefined)
-      throw new AppError('STORAGE', `写入失败: ${relativePath}`, error)
+      const code = (error as NodeJS.ErrnoException | undefined)?.code
+      throw new AppError('STORAGE', `写入失败: ${relativePath}${code ? ` (${code})` : ''}`, error)
     }
   }
 
@@ -119,6 +127,18 @@ export class JsonFileStore {
     for (let attempt = 0; ; attempt += 1) {
       try {
         await rename(from, to)
+        return
+      } catch (error) {
+        if (attempt >= 3 || !isRetryableRenameError(error)) throw error
+        await delay(15 * (attempt + 1))
+      }
+    }
+  }
+
+  private async copyWithRetry(from: string, to: string): Promise<void> {
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        await copyFile(from, to)
         return
       } catch (error) {
         if (attempt >= 3 || !isRetryableRenameError(error)) throw error
