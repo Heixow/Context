@@ -23,6 +23,17 @@ function numberOrUndefined(value: string): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
+/** http:// 的公开地址不会带上鉴权（或跳转后丢弃），几乎必然 401；只放行本机地址。 */
+function isInsecureBaseUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url)
+    if (parsed.protocol !== 'http:') return false
+    return !['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname)
+  } catch {
+    return false
+  }
+}
+
 const MODEL_OPTIONS = [
   { value: 'deepseek-chat', label: 'deepseek-chat（DeepSeek-V3）' },
   { value: 'deepseek-reasoner', label: 'deepseek-reasoner（DeepSeek-R1）' }
@@ -152,9 +163,21 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
       return undefined
     })
 
+  /** 测试连接 / 获取模型列表都使用「已保存」的密钥；输入框里有新密钥时先落盘。 */
+  const persistDraftKey = async (): Promise<string | undefined> => {
+    if (!apiKey.trim()) return undefined
+    const saved = await window.api.config.setApiKey(apiKey.trim())
+    if (!saved.ok) return saved.error.message
+    setConfig(saved.data)
+    setApiKey('')
+    return undefined
+  }
+
   const testConnection = () =>
     run(async () => {
       setTestResult(undefined)
+      const keyError = await persistDraftKey()
+      if (keyError) return keyError
       const result = await window.api.config.testConnection()
       if (!result.ok) return result.error.message
       setTestResult(result.data)
@@ -164,6 +187,8 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
   const fetchModels = () =>
     run(async () => {
       setModelsNote(undefined)
+      const keyError = await persistDraftKey()
+      if (keyError) return keyError
       const result = await window.api.config.testConnection()
       if (!result.ok) return result.error.message
       setFetchedModels(result.data.models)
@@ -226,8 +251,14 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
                 value={form.baseUrl}
                 onChange={(event) => setForm((f) => ({ ...f, baseUrl: event.target.value }))}
                 placeholder="例如 https://api.deepseek.com"
+                aria-invalid={isInsecureBaseUrl(form.baseUrl)}
               />
             </label>
+            {isInsecureBaseUrl(form.baseUrl) && (
+              <p className="settings-warn" role="alert">
+                公开模型服务必须使用 https://，写成 http:// 会导致鉴权失败（HTTP 401）。
+              </p>
+            )}
             <label className="settings-field">
               <span>模型名称</span>
               <select
@@ -313,7 +344,11 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
 
           <section className="settings-group">
             <h3>接口密钥{config?.hasApiKey ? '（已保存）' : ''}</h3>
-            <p className="settings-desc">密钥只保存在本机，不会上传到任何地方。</p>
+            <p className="settings-desc">
+              密钥只保存在本机，不会上传到任何地方。密钥必须与上面的接口地址属于同一家服务商（例如
+              DeepSeek 的地址要配 DeepSeek 的密钥）；填写后点「保存密钥」，或直接点「测试连接 /
+              获取模型列表」会自动保存。
+            </p>
             <div className="settings-row">
               <input
                 type="password"

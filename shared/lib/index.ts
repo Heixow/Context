@@ -19,6 +19,10 @@ export {
   contentBlocks,
   parseTools,
   parseChatRequestBody,
+  anthropicBlocks,
+  parseAnthropicTools,
+  parseAnthropicRequestBody,
+  parseProxyRequestBody,
   toWireTools,
   toWireMessages,
   buildRequestBody

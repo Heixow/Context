@@ -6,6 +6,7 @@ import type {
   Decision,
   FrameSummary,
   MessageRole,
+  ProxyStatus,
   SelectionFile,
   Session
 } from '@shared/types'
@@ -39,6 +40,7 @@ export interface ContextData {
   sessions: MockSession[]
   frame: MockFrame
   rawFrame: CapturedFrame | null
+  proxy: ProxyStatus | null
   selectedSessionId: string | null
   selectedFrameId: string | null
   isMock: boolean
@@ -102,6 +104,7 @@ export function useContextData(): ContextData {
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null)
   const [selectedFrameId, setSelectedFrameId] = useState<string | null>(null)
   const [rawFrame, setRawFrame] = useState<CapturedFrame | null>(null)
+  const [proxy, setProxy] = useState<ProxyStatus | null>(null)
   const [error, setError] = useState<string | undefined>()
   const [policy, setPolicyState] = useState<MatchingPolicy>('auto')
   const [streamingText, setStreamingText] = useState('')
@@ -420,8 +423,12 @@ export function useContextData(): ContextData {
   useEffect(() => {
     if (forceMock) return
     void (async () => {
-      const result = await window.api.config.read()
-      if (result.ok) setPolicyState(result.data.matching.policy)
+      const [config, status] = await Promise.all([
+        window.api.config.read(),
+        window.api.proxy.status()
+      ])
+      if (config.ok) setPolicyState(config.data.matching.policy)
+      if (status.ok) setProxy(status.data)
     })()
   }, [forceMock])
 
@@ -448,6 +455,10 @@ export function useContextData(): ContextData {
         activeRequestRef.current = null
         clearStream()
         setChatError(event.error.message)
+        return
+      }
+      if (event.type === 'proxy:status') {
+        setProxy(event.status)
         return
       }
       if (event.type === 'frames:changed') {
@@ -518,6 +529,7 @@ export function useContextData(): ContextData {
     sessions: displaySessions,
     frame: displayFrame,
     rawFrame,
+    proxy,
     selectedSessionId: forceMock ? 'session-compaction' : selectedSessionId,
     selectedFrameId: forceMock ? mock.frame.id : selectedFrameId,
     isMock: forceMock,

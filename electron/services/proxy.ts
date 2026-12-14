@@ -15,7 +15,7 @@ import { AppError } from './errors'
 import { newId } from './ids'
 import type { MessageDeps } from './messages'
 import { UsageSniffer } from './usage-sniffer'
-import { parseChatRequestBody, type ParsedRequest } from './wire'
+import { parseProxyRequestBody, type ParsedRequest } from './wire'
 
 const HOP_BY_HOP = new Set([
   'connection',
@@ -71,8 +71,9 @@ export function buildTargetUrl(baseUrl: string, requestUrl: string): URL {
   return new URL(`${path}${incoming.search}`, base.origin)
 }
 
-function isChatCompletionsPath(pathname: string): boolean {
-  return pathname.endsWith('/chat/completions')
+/** 可捕获的对话请求：OpenAI 兼容 `/chat/completions` 与 Anthropic `/v1/messages`。 */
+function isCapturablePath(pathname: string): boolean {
+  return pathname.endsWith('/chat/completions') || pathname.endsWith('/messages')
 }
 
 /**
@@ -197,7 +198,7 @@ export class ProxyService {
     try {
       const target = buildTargetUrl(config.upstreamBaseUrl, request.url ?? '/')
       const endpoint = target.pathname
-      const capture = isChatCompletionsPath(endpoint)
+      const capture = isCapturablePath(endpoint)
 
       const chunks: Buffer[] = []
       let bytes = 0
@@ -275,7 +276,7 @@ export class ProxyService {
         if (!capture || overflow) return
         try {
           const raw: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
-          parsed = parseChatRequestBody(raw, this.messageDeps())
+          parsed = parseProxyRequestBody(raw, endpoint, this.messageDeps())
         } catch {
           parsed = null
         }

@@ -90,6 +90,7 @@ export default function App() {
       <div className="workspace">
         <Sidebar
           sessions={data.sessions}
+          proxy={data.proxy}
           onSelectSession={data.selectSession}
           onSelectFrame={data.selectFrame}
           onCreateSession={data.createSession}

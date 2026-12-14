@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import type { ProxyStatus } from '@shared/types'
 import type { MockSession } from '@/mocks/frame'
 import { formatNumber } from '@/utils/format'
 
 interface SidebarProps {
   sessions: MockSession[]
+  proxy: ProxyStatus | null
   onSelectSession: (sessionId: string) => void
   onSelectFrame: (frameId: string) => void
   onCreateSession: () => void
@@ -14,6 +16,7 @@ interface SidebarProps {
 
 export default function Sidebar({
   sessions,
+  proxy,
   onSelectSession,
   onSelectFrame,
   onCreateSession,
@@ -193,8 +196,10 @@ export default function Sidebar({
       )}
 
       <div className="side-foot">
-        <span className="dot" aria-hidden="true" />
-        本地代理已开启 · 127.0.0.1:8787
+        <span className={proxy?.running ? 'dot' : 'dot dot-off'} aria-hidden="true" />
+        {proxy?.running
+          ? `本地代理已开启 · ${proxy.url ?? `127.0.0.1:${proxy.port}`}`
+          : '本地代理未开启'}
       </div>
     </aside>
   )

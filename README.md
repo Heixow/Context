@@ -102,7 +102,8 @@
 已落地：
 
 - 对话管线：组装 → 有效选择 → 配对校验 → 流式调用 → 落盘 → 续接
-- 反向代理：127.0.0.1 回环透传、请求侧捕获、usage 嗅探、fail-open
+- 反向代理：127.0.0.1 回环透传、请求侧捕获、usage 嗅探、fail-open；同时支持
+  OpenAI 兼容 `*/chat/completions` 与 Anthropic `/v1/messages`（识别、解析、捕获）
 - 引擎纯函数与单测（`shared/lib/*.test.ts`）
 - IPC 处理器与 `window.api` 类型
 - A 线可视化：会话列表 / 帧时间线 / keep-drop / suggest 确认 / 导出入口
@@ -151,3 +152,6 @@ npm run dev     # 开发模式：启动 Electron 应用
 - 数据目录默认 `app.getPath('userData')`，可用环境变量 `ACV_DATA_DIR` 覆盖。
 - 对话模式：通过 `config:*` IPC 写入 OpenAI 兼容 Base URL / Model / API Key；密钥经 `safeStorage` 加密落盘，不写明文。
 - 代理模式：开启后把外部客户端指向 `http://127.0.0.1:<port>`；代理只监听回环地址。
+  - OpenAI 兼容客户端：接口地址填 `http://127.0.0.1:<port>`（或加 `/v1`），上游填对应的 OpenAI 兼容地址。
+  - Claude Code 等 Anthropic 客户端：`ANTHROPIC_BASE_URL=http://127.0.0.1:<port>`，
+    上游地址填 Anthropic 兼容服务（例如 `https://api.deepseek.com/anthropic`）。

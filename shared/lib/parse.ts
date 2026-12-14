@@ -182,6 +182,172 @@ export function parseChatRequestBody(raw: unknown, deps: MessageDeps): ParsedReq
   }
 }
 
+// ---------------------------------------------------------------------------
+// Anthropic Messages API（/v1/messages）
+// ---------------------------------------------------------------------------
+
+const ANTHROPIC_KEYS = new Set([
+  'model',
+  'messages',
+  'system',
+  'stream',
+  'temperature',
+  'max_tokens',
+  'tools'
+])
+
+function toolResultContentText(content: unknown): string {
+  if (typeof content === 'string') return content
+  if (!Array.isArray(content)) return ''
+  return content
+    .map((part) =>
+      isRecord(part) && part.type === 'text' && typeof part.text === 'string' ? part.text : ''
+    )
+    .filter((text) => text.length > 0)
+    .join('\n')
+}
+
+/** 把 Anthropic 的 content 解析为内容块（text / tool_use / tool_result / image）。 */
+export function anthropicBlocks(content: unknown): ContentBlock[] {
+  if (content === null || content === undefined) return []
+  if (typeof content === 'string') {
+    return content.length > 0 ? [{ type: 'text', text: content }] : []
+  }
+  if (!Array.isArray(content)) return [{ type: 'unknown', raw: content }]
+
+  const blocks: ContentBlock[] = []
+  for (const part of content) {
+    if (typeof part === 'string') {
+      if (part.length > 0) blocks.push({ type: 'text', text: part })
+      continue
+    }
+    if (!isRecord(part)) {
+      blocks.push({ type: 'unknown', raw: part })
+      continue
+    }
+    if (part.type === 'text' && typeof part.text === 'string') {
+      blocks.push({ type: 'text', text: part.text })
+      continue
+    }
+    if (part.type === 'tool_use' && typeof part.name === 'string') {
+      blocks.push({
+        type: 'tool_call',
+        id: typeof part.id === 'string' ? part.id : '',
+        name: part.name,
+        arguments: JSON.stringify(part.input ?? {})
+      })
+      continue
+    }
+    if (part.type === 'tool_result') {
+      blocks.push({
+        type: 'tool_result',
+        toolCallId: typeof part.tool_use_id === 'string' ? part.tool_use_id : '',
+        content: toolResultContentText(part.content),
+        isError: part.is_error === true ? true : undefined
+      })
+      continue
+    }
+    if (part.type === 'image' && isRecord(part.source)) {
+      if (part.source.type === 'url' && typeof part.source.url === 'string') {
+        blocks.push({ type: 'image', url: part.source.url })
+        continue
+      }
+      if (part.source.type === 'base64' && typeof part.source.data === 'string') {
+        const mediaType =
+          typeof part.source.media_type === 'string' ? part.source.media_type : 'image/png'
+        blocks.push({ type: 'image', url: `data:${mediaType};base64,${part.source.data}` })
+        continue
+      }
+    }
+    blocks.push({ type: 'unknown', raw: part })
+  }
+  return blocks
+}
+
+/** Anthropic 工具定义：`{ name, description, input_schema }`。 */
+export function parseAnthropicTools(raw: unknown): ToolDefinition[] {
+  if (!Array.isArray(raw)) return []
+  const tools: ToolDefinition[] = []
+  for (const item of raw) {
+    if (!isRecord(item) || typeof item.name !== 'string') continue
+    tools.push({
+      name: item.name,
+      description: typeof item.description === 'string' ? item.description : undefined,
+      parameters: item.input_schema,
+      raw: item
+    })
+  }
+  return tools
+}
+
+/**
+ * 把 Anthropic Messages 请求体解析为内部模型。
+ *
+ * 与 OpenAI 的差异：
+ * - system 在顶层（字符串或 text 块数组），不在 messages 里；
+ * - 工具调用/结果是 assistant / user 消息里的 content 块，没有独立的 tool 角色；
+ *   含 tool_result 的消息会被拆成一条 `tool` 消息（便于配对校验）。
+ */
+export function parseAnthropicRequestBody(raw: unknown, deps: MessageDeps): ParsedRequest | null {
+  if (!isRecord(raw) || !Array.isArray(raw.messages)) return null
+
+  const systemParts: string[] = []
+  if (typeof raw.system === 'string') {
+    if (raw.system.trim()) systemParts.push(raw.system)
+  } else if (Array.isArray(raw.system)) {
+    for (const part of raw.system) {
+      if (typeof part === 'string') systemParts.push(part)
+      else if (isRecord(part) && part.type === 'text' && typeof part.text === 'string') {
+        systemParts.push(part.text)
+      }
+    }
+  }
+
+  const messages: CapturedMessage[] = []
+  for (const item of raw.messages) {
+    if (!isRecord(item)) continue
+    if (item.role !== 'user' && item.role !== 'assistant') continue
+    const blocks = anthropicBlocks(item.content)
+    if (blocks.length === 0) continue
+
+    const toolResults = blocks.filter(isToolResult)
+    const others = blocks.filter((block) => !isToolResult(block))
+    // 先放工具结果（配对校验需要它紧跟在调用之后），再放同一条消息里的文本。
+    if (toolResults.length > 0) messages.push(createMessage(deps, 'tool', toolResults))
+    if (others.length > 0) messages.push(createMessage(deps, item.role, others))
+  }
+
+  const extras: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(raw)) {
+    if (ANTHROPIC_KEYS.has(key)) continue
+    extras[key] = value
+  }
+
+  return {
+    model: typeof raw.model === 'string' ? raw.model : '',
+    system: systemParts.length > 0 ? systemParts.join('\n\n') : null,
+    messages,
+    tools: parseAnthropicTools(raw.tools),
+    request: {
+      endpoint: '/v1/messages',
+      stream: raw.stream === true,
+      temperature: typeof raw.temperature === 'number' ? raw.temperature : undefined,
+      maxTokens: typeof raw.max_tokens === 'number' ? raw.max_tokens : undefined,
+      extras: Object.keys(extras).length > 0 ? extras : undefined
+    }
+  }
+}
+
+/** 按请求路径分派解析器：`/messages` 走 Anthropic，其余走 OpenAI 兼容。 */
+export function parseProxyRequestBody(
+  raw: unknown,
+  pathname: string,
+  deps: MessageDeps
+): ParsedRequest | null {
+  if (pathname.endsWith('/messages')) return parseAnthropicRequestBody(raw, deps)
+  return parseChatRequestBody(raw, deps)
+}
+
 export function toWireTools(tools: ToolDefinition[]): unknown[] {
   return tools.map((tool) => {
     if (isRecord(tool.raw)) return tool.raw

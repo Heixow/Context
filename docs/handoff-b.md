@@ -165,7 +165,9 @@ setEngine(createSharedEngine())
 
 ## 九、当前假设与限制
 
-- 仅支持 OpenAI 兼容的 `POST */chat/completions`；Anthropic Messages、Responses API 尚未适配。
+- 支持捕获 `POST */chat/completions`（OpenAI 兼容）与 `POST */messages`（Anthropic Messages）；
+  两种协议均原样透传，代理只做旁路解析与 usage 嗅探，不做协议翻译。Responses API 尚未适配。
+- 代理帧的导出（seed）目前仍按 OpenAI 请求体格式生成，Anthropic 帧导出后需自行转换。
 - 工具定义与工具调用会被完整捕获、存储、导出，但应用内**不执行工具**；模型若返回工具调用，下一轮需要外部补齐工具结果，否则校验会拦截。
 - 代理只捕获请求体；响应正文与 assistant 消息不入库，usage 为旁路嗅探结果。
 - 代理帧按天分组；手动合并复用 `frames:move`，前端尚未提供批量选择 UI。

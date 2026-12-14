@@ -367,6 +367,10 @@ button {
   flex: none;
 }
 
+.dot-off {
+  background: var(--muted);
+}
+
 /* 中间消息区 */
 
 .main-column {
@@ -1353,6 +1357,12 @@ pre.code {
 
 .settings-key {
   flex: 1;
+}
+
+.settings-warn {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--danger);
 }
 
 .settings-check {

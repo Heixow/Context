@@ -41,16 +41,30 @@ export function normalizeUsage(input: {
 }
 
 /**
- * 从上游响应里解析 usage（OpenAI 兼容的 snake_case 字段）。
- * 同时兼容两种入参形状：直接给 `{ prompt_tokens, ... }`，或给 `{ usage: { prompt_tokens, ... } }`。
+ * 从上游响应里解析 usage，同时支持两种协议：
+ * - OpenAI：`prompt_tokens` / `completion_tokens` / `total_tokens`；
+ * - Anthropic：`input_tokens` / `output_tokens`（可在 `usage`、`message.usage` 或顶层）。
  * 主进程流式客户端与代理嗅探器都走这里，避免重复实现。
  */
 export function usageFromWire(raw: unknown): TokenUsage | null {
   if (!isRecord(raw)) return null
-  const usage = isRecord(raw.usage) ? raw.usage : raw
-  const promptTokens = typeof usage.prompt_tokens === 'number' ? usage.prompt_tokens : undefined
+  const usage = isRecord(raw.usage)
+    ? raw.usage
+    : isRecord(raw.message) && isRecord(raw.message.usage)
+      ? raw.message.usage
+      : raw
+  const promptTokens =
+    typeof usage.prompt_tokens === 'number'
+      ? usage.prompt_tokens
+      : typeof usage.input_tokens === 'number'
+        ? usage.input_tokens
+        : undefined
   const completionTokens =
-    typeof usage.completion_tokens === 'number' ? usage.completion_tokens : undefined
+    typeof usage.completion_tokens === 'number'
+      ? usage.completion_tokens
+      : typeof usage.output_tokens === 'number'
+        ? usage.output_tokens
+        : undefined
   if (promptTokens === undefined && completionTokens === undefined) return null
   return normalizeUsage({
     promptTokens,

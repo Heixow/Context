@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest'
 import {
   buildRequestBody,
   contentBlocks,
+  parseAnthropicRequestBody,
   parseChatRequestBody,
+  parseProxyRequestBody,
   parseTools,
   toWireMessages
 } from './parse'
@@ -146,5 +148,92 @@ describe('wire rebuild', () => {
       { role: 'tool', tool_call_id: 'c1', content: 'one' },
       { role: 'tool', tool_call_id: 'c2', content: 'two' }
     ])
+  })
+})
+
+describe('parseAnthropicRequestBody', () => {
+  it('parses system, tools, tool_use and tool_result blocks', () => {
+    const parsed = parseAnthropicRequestBody(
+      {
+        model: 'deepseek-chat',
+        max_tokens: 1024,
+        stream: true,
+        system: [{ type: 'text', text: '你是助手' }],
+        messages: [
+          { role: 'user', content: '帮我查一下' },
+          {
+            role: 'assistant',
+            content: [
+              { type: 'text', text: '正在查询' },
+              { type: 'tool_use', id: 'call_1', name: 'search', input: { q: 'x' } }
+            ]
+          },
+          {
+            role: 'user',
+            content: [
+              {
+                type: 'tool_result',
+                tool_use_id: 'call_1',
+                content: [{ type: 'text', text: '结果' }]
+              },
+              { type: 'text', text: '继续' }
+            ]
+          }
+        ],
+        tools: [{ name: 'search', description: '搜索', input_schema: { type: 'object' } }]
+      },
+      deps
+    )
+
+    expect(parsed).not.toBeNull()
+    expect(parsed?.model).toBe('deepseek-chat')
+    expect(parsed?.system).toBe('你是助手')
+    expect(parsed?.request).toMatchObject({
+      endpoint: '/v1/messages',
+      stream: true,
+      maxTokens: 1024
+    })
+    expect(parsed?.tools[0]).toMatchObject({ name: 'search', parameters: { type: 'object' } })
+
+    const roles = parsed?.messages.map((message) => message.role)
+    expect(roles).toEqual(['user', 'assistant', 'tool', 'user'])
+    expect(parsed?.messages[1].blocks[1]).toMatchObject({
+      type: 'tool_call',
+      id: 'call_1',
+      name: 'search',
+      arguments: '{"q":"x"}'
+    })
+    expect(parsed?.messages[2].blocks[0]).toMatchObject({
+      type: 'tool_result',
+      toolCallId: 'call_1',
+      content: '结果'
+    })
+    expect(parsed?.messages[3].blocks[0]).toEqual({ type: 'text', text: '继续' })
+  })
+
+  it('accepts a string system prompt and rejects bodies without messages', () => {
+    const parsed = parseAnthropicRequestBody(
+      { model: 'm', system: 'be nice', messages: [{ role: 'user', content: 'hi' }] },
+      deps
+    )
+    expect(parsed?.system).toBe('be nice')
+    expect(parseAnthropicRequestBody({ model: 'm' }, deps)).toBeNull()
+  })
+})
+
+describe('parseProxyRequestBody', () => {
+  it('dispatches by path', () => {
+    const anthropic = parseProxyRequestBody(
+      { model: 'm', messages: [{ role: 'user', content: 'hi' }] },
+      '/v1/messages',
+      deps
+    )
+    expect(anthropic?.request.endpoint).toBe('/v1/messages')
+    const openai = parseProxyRequestBody(
+      { model: 'm', messages: [{ role: 'user', content: 'hi' }] },
+      '/v1/chat/completions',
+      deps
+    )
+    expect(openai?.request.endpoint).toBe('/v1/chat/completions')
   })
 })
