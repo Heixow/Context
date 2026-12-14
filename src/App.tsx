@@ -8,7 +8,6 @@ import Inspector from '@/components/Inspector'
 import SkeletonTimeline from '@/components/SkeletonTimeline'
 import EmptyState from '@/components/EmptyState'
 import ErrorState from '@/components/ErrorState'
-import MergeBar from '@/components/MergeBar'
 import ContextDialog from '@/components/ContextDialog'
 import ExportDialog from '@/components/ExportDialog'
 import SettingsDialog from '@/components/SettingsDialog'
@@ -88,26 +87,14 @@ export default function App() {
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenContext={() => setContextOpen(true)}
       />
-      {data.mergeMode && (
-        <MergeBar
-          sessions={data.sessions}
-          currentSessionId={data.selectedSessionId}
-          selectedCount={data.selectedFrameIds.length}
-          onConfirm={data.moveFrames}
-          onCancel={data.toggleMerge}
-        />
-      )}
       <div className="workspace">
         <Sidebar
           sessions={data.sessions}
-          mergeMode={data.mergeMode}
-          selectedFrameIds={data.selectedFrameIds}
           onSelectSession={data.selectSession}
           onSelectFrame={data.selectFrame}
-          onToggleFrame={data.toggleFrameSelection}
-          onToggleMerge={data.toggleMerge}
           onCreateSession={data.createSession}
           onRemoveSession={data.removeSession}
+          onImportSession={data.importSession}
         />
         <main className="main-column">
           <FrameHeader frame={data.frame} />
@@ -172,7 +159,14 @@ export default function App() {
       {settingsOpen && (
         <SettingsDialog isMock={data.isMock} onClose={() => setSettingsOpen(false)} />
       )}
-      {contextOpen && <ContextDialog frame={data.rawFrame} onClose={() => setContextOpen(false)} />}
+      {contextOpen && (
+        <ContextDialog
+          sessionId={data.selectedSessionId}
+          fallbackFrame={data.rawFrame}
+          isMock={data.isMock}
+          onClose={() => setContextOpen(false)}
+        />
+      )}
     </div>
   )
 }

@@ -55,7 +55,7 @@ function MessageCard({ message, onToggleDecision }: MessageCardProps) {
   return (
     <article className={message.dropped ? 'msg msg-dropped' : 'msg'}>
       <div className="msg-head">
-        <span className="role">{message.role === 'user' ? '用户' : '助手'}</span>
+        <span className="role">{message.role === 'user' ? '用户' : 'AI'}</span>
         <span className="time">{message.time}</span>
         {message.dropped ? (
           <span className="drop-tag">已移除</span>

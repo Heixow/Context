@@ -25,7 +25,8 @@ const api: ContextApi = {
     list: () => invoke(IPC_CHANNELS.sessionsList),
     create: (input) => invoke(IPC_CHANNELS.sessionsCreate, input),
     update: (sessionId, patch) => invoke(IPC_CHANNELS.sessionsUpdate, { sessionId, patch }),
-    remove: (sessionId) => invoke(IPC_CHANNELS.sessionsRemove, sessionId)
+    remove: (sessionId) => invoke(IPC_CHANNELS.sessionsRemove, sessionId),
+    import: () => invoke(IPC_CHANNELS.sessionsImport)
   },
 
   frames: {

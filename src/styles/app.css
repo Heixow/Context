@@ -185,6 +185,11 @@ button {
   color: var(--ink);
 }
 
+.side-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .search {
   width: 100%;
   border: 1px solid var(--line);
@@ -307,20 +312,6 @@ button {
   color: var(--ink);
   font-weight: 500;
   box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.frame-select {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.frame-select input {
-  accent-color: var(--accent);
-}
-
-.frame-select span:last-child {
-  margin-left: auto;
 }
 
 .side-foot {
@@ -1147,37 +1138,6 @@ pre.code {
 
 .input-error-text {
   font-size: var(--text-xs);
-  color: var(--danger);
-}
-
-/* 合并栏 */
-
-.merge-bar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 8px var(--space-5);
-  border-bottom: 1px solid var(--line);
-  background: var(--panel-2);
-  font-size: var(--text-xs);
-}
-
-.merge-label {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.merge-select {
-  padding: 4px 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-  font-size: var(--text-xs);
-}
-
-.merge-error {
   color: var(--danger);
 }
 

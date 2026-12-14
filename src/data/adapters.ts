@@ -189,7 +189,8 @@ export function sessionsToView(
       session.id === selectedSessionId
         ? frames.map((frame, index) => ({
             id: frame.id,
-            label: `第 ${index + 1} 次 · ${toTime(frame.createdAt).slice(0, 5)}`,
+            // 帧按最新在前排列，序号让最新一帧取最大值：最早为 1，最新为 N。
+            label: String(frames.length - index),
             tokens: frame.promptTokens,
             active: frame.id === selectedFrameId
           }))

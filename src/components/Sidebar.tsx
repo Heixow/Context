@@ -4,29 +4,24 @@ import { formatNumber } from '@/utils/format'
 
 interface SidebarProps {
   sessions: MockSession[]
-  mergeMode: boolean
-  selectedFrameIds: string[]
   onSelectSession: (sessionId: string) => void
   onSelectFrame: (frameId: string) => void
-  onToggleFrame: (frameId: string) => void
-  onToggleMerge: () => void
   onCreateSession: () => void
   onRemoveSession: (sessionId: string) => Promise<string | null>
+  onImportSession: () => Promise<string | null>
 }
 
 export default function Sidebar({
   sessions,
-  mergeMode,
-  selectedFrameIds,
   onSelectSession,
   onSelectFrame,
-  onToggleFrame,
-  onToggleMerge,
   onCreateSession,
-  onRemoveSession
+  onRemoveSession,
+  onImportSession
 }: SidebarProps) {
   const [query, setQuery] = useState('')
-  const [deleteError, setDeleteError] = useState<string>()
+  const [error, setError] = useState<string>()
+  const [importing, setImporting] = useState(false)
   const normalized = query.trim().toLowerCase()
 
   const handleDelete = async (session: MockSession) => {
@@ -37,10 +32,19 @@ export default function Sidebar({
     ) {
       return
     }
-    setDeleteError(undefined)
+    setError(undefined)
     const message = await onRemoveSession(session.id)
-    if (message) setDeleteError(message)
+    if (message) setError(message)
   }
+
+  const handleImport = async () => {
+    setError(undefined)
+    setImporting(true)
+    const message = await onImportSession()
+    setImporting(false)
+    if (message) setError(message)
+  }
+
   const visibleSessions = normalized
     ? sessions.filter(
         (session) =>
@@ -57,8 +61,13 @@ export default function Sidebar({
           <button type="button" className="side-action" onClick={onCreateSession}>
             ＋ 新建
           </button>
-          <button type="button" className="side-action" onClick={onToggleMerge}>
-            {mergeMode ? '退出合并' : '合并请求'}
+          <button
+            type="button"
+            className="side-action"
+            disabled={importing}
+            onClick={() => void handleImport()}
+          >
+            {importing ? '导入中' : '导入'}
           </button>
         </div>
       </div>
@@ -85,7 +94,6 @@ export default function Sidebar({
                 type="button"
                 className="sess-main"
                 onClick={() => onSelectSession(session.id)}
-                disabled={mergeMode}
               >
                 <div className="sess-title">{session.title}</div>
                 <div className="sess-meta">{session.meta}</div>
@@ -102,29 +110,17 @@ export default function Sidebar({
             </div>
             {frames && frames.length > 0 && (
               <div className="frames">
-                {frames.map((frame) =>
-                  mergeMode ? (
-                    <label key={frame.id} className="frame frame-select">
-                      <input
-                        type="checkbox"
-                        checked={selectedFrameIds.includes(frame.id)}
-                        onChange={() => onToggleFrame(frame.id)}
-                      />
-                      <span>{frame.label}</span>
-                      <span>{formatNumber(frame.tokens)}</span>
-                    </label>
-                  ) : (
-                    <button
-                      key={frame.id}
-                      type="button"
-                      className={frame.active ? 'frame frame-on' : 'frame'}
-                      onClick={() => onSelectFrame(frame.id)}
-                    >
-                      <span>{frame.label}</span>
-                      <span>{formatNumber(frame.tokens)}</span>
-                    </button>
-                  )
-                )}
+                {frames.map((frame) => (
+                  <button
+                    key={frame.id}
+                    type="button"
+                    className={frame.active ? 'frame frame-on' : 'frame'}
+                    onClick={() => onSelectFrame(frame.id)}
+                  >
+                    <span>{frame.label}</span>
+                    <span>{formatNumber(frame.tokens)}</span>
+                  </button>
+                ))}
               </div>
             )}
           </div>
@@ -136,9 +132,9 @@ export default function Sidebar({
         <div className="sess-meta">没有找到匹配的内容</div>
       )}
 
-      {deleteError && (
+      {error && (
         <div className="side-error" role="alert">
-          {deleteError}
+          {error}
         </div>
       )}
 

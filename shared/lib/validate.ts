@@ -150,7 +150,7 @@ export function validate(messages: CapturedMessage[]): ValidationResult {
     // 因此只拦截「助手消息前没有用户/工具触发」这种真正非法的交替。
     if (previous === 'assistant' && role === 'assistant') {
       issues.push(
-        issue('role_alternation', '助手消息前缺少用户输入或工具结果', {
+        issue('role_alternation', 'AI 消息前缺少用户输入或工具结果', {
           messageId: message.id,
           path: pathOfMessage(index)
         })

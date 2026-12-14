@@ -19,6 +19,7 @@ import type { ChatPipeline } from './services/chat-pipeline'
 import type { ConfigStore } from './services/config'
 import { AppError, toErrorPayload } from './services/errors'
 import { buildSessionExport, type ExportKind } from './services/export'
+import { importSessionFromFile } from './services/import'
 import type { ProxyService } from './services/proxy'
 import type { SessionStore } from './services/session-store'
 
@@ -234,6 +235,24 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
     const sessionId = requireString(payload, 'sessionId')
     deps.pipeline.cancelSession(sessionId)
     return deps.store.deleteSession(sessionId).then(() => ({ id: sessionId }))
+  })
+  handle(IPC_CHANNELS.sessionsImport, async () => {
+    const window = deps.getWindow()
+    const options = {
+      title: '导入会话',
+      filters: [{ name: 'JSON', extensions: ['json'] }],
+      properties: ['openFile' as const]
+    }
+    const result = window
+      ? await dialog.showOpenDialog(window, options)
+      : await dialog.showOpenDialog(options)
+    if (result.canceled || result.filePaths.length === 0) return null
+    return importSessionFromFile({
+      store: deps.store,
+      engine: deps.engine,
+      filePath: result.filePaths[0],
+      now
+    })
   })
 
   handle(IPC_CHANNELS.framesList, (_event, payload) =>

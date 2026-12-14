@@ -16,6 +16,7 @@ import type {
   SelectionSetInput,
   Session,
   SessionCreateInput,
+  SessionImportResult,
   SessionPatch
 } from './types'
 
@@ -39,6 +40,7 @@ export const IPC_CHANNELS = {
   sessionsCreate: 'sessions:create',
   sessionsUpdate: 'sessions:update',
   sessionsRemove: 'sessions:remove',
+  sessionsImport: 'sessions:import',
 
   framesList: 'frames:list',
   framesGet: 'frames:get',
@@ -89,6 +91,8 @@ export interface ContextApi {
     create(input?: SessionCreateInput): Promise<IpcResult<Session>>
     update(sessionId: string, patch: SessionPatch): Promise<IpcResult<Session>>
     remove(sessionId: string): Promise<IpcResult<{ id: string }>>
+    /** 从 JSON 文件导入会话及其上下文；返回 null 表示用户取消。 */
+    import(): Promise<IpcResult<SessionImportResult | null>>
   }
 
   readonly frames: {

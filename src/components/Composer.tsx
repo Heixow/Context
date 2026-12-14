@@ -84,7 +84,7 @@ export default function Composer({
           <ul className="preview-list">
             {droppedMessages.map((message) => (
               <li key={message.id}>
-                <span className="preview-role">{message.role === 'user' ? '用户' : '助手'}</span>
+                <span className="preview-role">{message.role === 'user' ? '用户' : 'AI'}</span>
                 <span>{message.preview || '（没有文字内容）'}</span>
               </li>
             ))}

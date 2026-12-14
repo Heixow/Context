@@ -392,6 +392,13 @@ export interface SessionCreateInput {
   kind?: SessionKind
 }
 
+/** 导入会话的结果：会话本身 + 导入的帧数量。 */
+export interface SessionImportResult {
+  session: Session
+  frameCount: number
+  path: string
+}
+
 export interface SessionPatch {
   title?: string
   system?: string
