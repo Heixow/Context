@@ -90,12 +90,26 @@ export default function Composer({
             ))}
             {droppedMessages.length === 0 && <li>没有命中丢弃规则的消息。</li>}
           </ul>
+          {pending.preview.issues.length > 0 && (
+            <div className="preview-issues" role="alert">
+              {pending.preview.issues.map((issue, index) => (
+                <span key={`${issue.code}-${issue.messageId ?? 'none'}-${index}`}>
+                  {issue.code} · {issue.message}
+                </span>
+              ))}
+            </div>
+          )}
           <div className="preview-actions">
             <span className="preview-tokens">
               预计输入 {pending.preview.promptTokens.toLocaleString('en-US')} tokens
             </span>
-            <button type="button" className="btn" onClick={handleConfirm} disabled={sending}>
-              {sending ? '发送中' : '确认发送'}
+            <button
+              type="button"
+              className="btn"
+              onClick={handleConfirm}
+              disabled={sending || pending.preview.issues.length > 0}
+            >
+              {sending ? '发送中' : pending.preview.issues.length > 0 ? '需先修复校验' : '确认发送'}
             </button>
           </div>
         </div>

@@ -1391,6 +1391,179 @@ pre.code {
   }
 }
 
+/* M3: merge, export, validation */
+
+.merge-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px var(--space-5);
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-2);
+  font-size: var(--text-xs);
+}
+
+.merge-label {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.merge-select {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: var(--text-xs);
+}
+
+.merge-error {
+  color: var(--drop-ink);
+}
+
+.frame-select {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+
+.frame-select input {
+  accent-color: var(--accent);
+}
+
+.frame-select span:last-child {
+  margin-left: auto;
+}
+
+.issue-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 4px 0;
+  font-size: var(--text-2xs);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.issue-code {
+  flex: none;
+  font-family: var(--font-mono);
+  color: var(--drop-ink);
+}
+
+.error {
+  color: var(--drop-ink);
+  font-weight: 600;
+}
+
+.preview-issues {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-2xs);
+  color: var(--drop-ink);
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(3, 6, 10, 0.62);
+}
+
+.dialog {
+  width: min(520px, 100%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dialog-head h2 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+}
+
+.export-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  text-align: left;
+}
+
+.export-option:hover {
+  border-color: var(--accent);
+}
+
+.export-option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.export-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.export-desc {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.export-busy {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--accent);
+}
+
+.dialog-note,
+.dialog-error {
+  margin: 0 18px 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.dialog-error {
+  border-color: var(--drop-ink);
+  background: var(--drop-bg);
+  color: var(--drop-ink);
+}
+
 /* M1: keyboard focus, inspector panels, state pages */
 
 .timeline-item-active .msg,

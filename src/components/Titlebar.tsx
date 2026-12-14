@@ -6,6 +6,7 @@ interface TitlebarProps {
   onToggleTheme: () => void
   onChangePolicy: (policy: 'auto' | 'suggest') => void
   onOpenKit: () => void
+  onOpenExport: () => void
   frameLabel?: string
 }
 
@@ -15,6 +16,7 @@ export default function Titlebar({
   onToggleTheme,
   onChangePolicy,
   onOpenKit,
+  onOpenExport,
   frameLabel
 }: TitlebarProps) {
   return (
@@ -46,6 +48,9 @@ export default function Titlebar({
             仅建议
           </button>
         </div>
+        <button type="button" className="theme-btn" onClick={onOpenExport}>
+          导出
+        </button>
         <button type="button" className="theme-btn" onClick={onOpenKit} aria-label="打开组件图鉴">
           KIT
         </button>

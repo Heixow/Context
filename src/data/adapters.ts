@@ -5,7 +5,8 @@ import type {
   ContentBlock,
   FrameSummary,
   Session,
-  ToolDefinition
+  ToolDefinition,
+  ValidationIssue
 } from '@shared/types'
 import type {
   MockBlock,
@@ -86,7 +87,7 @@ function toolToView(tool: ToolDefinition): MockToolDef {
 export interface FrameViewOptions {
   droppedFingerprints?: Set<string>
   cascadedMessageIds?: Set<string>
-  validationOk?: boolean
+  validationIssues?: ValidationIssue[]
 }
 
 export function frameToView(
@@ -130,7 +131,8 @@ export function frameToView(
     keptTokens: Math.max(0, total - droppedTokens),
     droppedTokens,
     matchCount: droppedMessages.length,
-    validationOk: options.validationOk ?? true,
+    validationOk: (options.validationIssues?.length ?? 0) === 0,
+    validationIssues: options.validationIssues ?? [],
     usage: {
       input: frame.usage?.promptTokens ?? total,
       cacheRead: 0,

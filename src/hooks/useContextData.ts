@@ -27,6 +27,14 @@ export type SendOutcome =
   | { status: 'error'; message: string }
   | { status: 'mock' }
 
+export type MoveOutcome = { ok: true } | { ok: false; message: string }
+
+export type ExportOutcome =
+  | { status: 'saved'; path?: string }
+  | { status: 'cancelled' }
+  | { status: 'error'; message: string }
+  | { status: 'mock' }
+
 export interface ContextData {
   status: ContextStatus
   sessions: MockSession[]
@@ -38,6 +46,8 @@ export interface ContextData {
   policy: MatchingPolicy
   streamingText: string
   chatError?: string
+  mergeMode: boolean
+  selectedFrameIds: string[]
   selectSession: (sessionId: string) => void
   selectFrame: (frameId: string) => void
   setDecision: (input: DecisionInput) => void
@@ -47,6 +57,10 @@ export interface ContextData {
     dropFingerprints?: string[],
     confirmed?: boolean
   ) => Promise<SendOutcome>
+  toggleMerge: () => void
+  toggleFrameSelection: (frameId: string) => void
+  moveFrames: (targetSessionId: string) => Promise<MoveOutcome>
+  exportSession: (format: 'markdown' | 'seed') => Promise<ExportOutcome>
   clearChatError: () => void
   refresh: () => void
   createSession: () => void
@@ -92,6 +106,8 @@ export function useContextData(): ContextData {
   const [policy, setPolicyState] = useState<MatchingPolicy>('auto')
   const [streamingText, setStreamingText] = useState('')
   const [chatError, setChatError] = useState<string | undefined>()
+  const [mergeMode, setMergeMode] = useState(false)
+  const [selectedFrameIds, setSelectedFrameIds] = useState<string[]>([])
   const [mockDropped, setMockDropped] = useState<Set<string>>(
     () =>
       new Set(mock.frame.messages.filter((message) => message.dropped).map((message) => message.id))
@@ -283,6 +299,65 @@ export function useContextData(): ContextData {
 
   const clearChatError = useCallback(() => setChatError(undefined), [])
 
+  const toggleMerge = useCallback(() => {
+    setMergeMode((previous) => !previous)
+    setSelectedFrameIds([])
+  }, [])
+
+  const toggleFrameSelection = useCallback((frameId: string) => {
+    setSelectedFrameIds((previous) =>
+      previous.includes(frameId) ? previous.filter((id) => id !== frameId) : [...previous, frameId]
+    )
+  }, [])
+
+  const moveFrames = useCallback(
+    async (targetSessionId: string): Promise<MoveOutcome> => {
+      if (forceMock) {
+        setMergeMode(false)
+        setSelectedFrameIds([])
+        return { ok: true }
+      }
+      const sourceSessionId = sessionRef.current
+      if (!sourceSessionId) return { ok: false, message: '当前没有选中会话。' }
+      if (selectedFrameIds.length === 0) return { ok: false, message: '请先选择要合并的帧。' }
+      try {
+        const result = await window.api.frames.move(
+          sourceSessionId,
+          selectedFrameIds,
+          targetSessionId
+        )
+        if (!result.ok) throw new Error(result.error.message)
+        setMergeMode(false)
+        setSelectedFrameIds([])
+        await loadSessions()
+        return { ok: true }
+      } catch (cause) {
+        return { ok: false, message: toMessage(cause) }
+      }
+    },
+    [forceMock, loadSessions, selectedFrameIds]
+  )
+
+  const exportSession = useCallback(
+    async (format: 'markdown' | 'seed'): Promise<ExportOutcome> => {
+      if (forceMock) return { status: 'mock' }
+      const sessionId = sessionRef.current
+      if (!sessionId) return { status: 'error', message: '当前没有选中会话。' }
+      try {
+        const result =
+          format === 'markdown'
+            ? await window.api.export.markdown(sessionId)
+            : await window.api.export.seed(sessionId)
+        if (!result.ok) return { status: 'error', message: result.error.message }
+        if (!result.data.saved) return { status: 'cancelled' }
+        return { status: 'saved', path: result.data.path }
+      } catch (cause) {
+        return { status: 'error', message: toMessage(cause) }
+      }
+    },
+    [forceMock]
+  )
+
   useEffect(() => {
     if (!forceMock) void loadSessions()
   }, [forceMock, loadSessions])
@@ -355,7 +430,7 @@ export function useContextData(): ContextData {
     return frameToView(rawFrame, sessionTitle, {
       droppedFingerprints: new Set(match.removed),
       cascadedMessageIds: new Set(match.cascadedIds),
-      validationOk: validation.ok
+      validationIssues: validation.issues
     })
   }, [forceMock, mockDisplayFrame, rawFrame, sessions, selectedSessionId, selection])
 
@@ -370,11 +445,17 @@ export function useContextData(): ContextData {
     policy,
     streamingText,
     chatError,
+    mergeMode,
+    selectedFrameIds,
     selectSession,
     selectFrame,
     setDecision,
     setPolicy,
     sendMessage,
+    toggleMerge,
+    toggleFrameSelection,
+    moveFrames,
+    exportSession,
     clearChatError,
     refresh: loadSessions,
     createSession

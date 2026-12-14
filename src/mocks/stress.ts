@@ -86,6 +86,7 @@ export function makeStressFrame(count: number): MockFrame {
     droppedTokens,
     matchCount: messages.filter((message) => message.dropped).length,
     validationOk: true,
+    validationIssues: [],
     usage: { input: tokens, cacheRead: 0, cacheCreation: 0 },
     composition: { system, tools, messages: messageTokens },
     system: mockSystemBlocks,

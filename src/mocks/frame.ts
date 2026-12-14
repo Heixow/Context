@@ -1,4 +1,4 @@
-import type { MessageRole } from '@shared/types'
+import type { MessageRole, ValidationIssue } from '@shared/types'
 
 export type Role = 'user' | 'assistant'
 
@@ -46,6 +46,7 @@ export interface MockFrame {
   droppedTokens: number
   matchCount: number
   validationOk: boolean
+  validationIssues: ValidationIssue[]
   usage: { input: number; cacheRead: number; cacheCreation: number }
   composition: { system: number; tools: number; messages: number }
   system: MockSystemBlock[]
@@ -146,6 +147,7 @@ export const mockFrame: MockFrame = {
   droppedTokens: 5592,
   matchCount: 3,
   validationOk: true,
+  validationIssues: [],
   usage: { input: 18432, cacheRead: 2048, cacheCreation: 0 },
   composition: { system: 3104, tools: 3096, messages: 12232 },
   system: mockSystemBlocks,

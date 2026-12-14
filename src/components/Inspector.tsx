@@ -108,6 +108,28 @@ function Overview({ frame }: { frame: MockFrame }) {
 
       <div className="matchbox">
         <div className="match-title">
+          <span>结构校验</span>
+          <span className={frame.validationOk ? 'ok' : 'error'}>
+            {frame.validationOk ? '通过' : `${frame.validationIssues.length} 个问题`}
+          </span>
+        </div>
+        {frame.validationOk ? (
+          <div className="match-row">
+            <span>tool 配对与角色交替</span>
+            <span>正常</span>
+          </div>
+        ) : (
+          frame.validationIssues.map((issue, index) => (
+            <div className="issue-row" key={`${issue.code}-${issue.messageId ?? 'none'}-${index}`}>
+              <span className="issue-code">{issue.code}</span>
+              <span>{issue.message}</span>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="matchbox">
+        <div className="match-title">
           <span>精确用量</span>
           <span>API</span>
         </div>

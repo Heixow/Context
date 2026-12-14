@@ -11,6 +11,8 @@ import KitchenSink from '@/components/KitchenSink'
 import SkeletonTimeline from '@/components/SkeletonTimeline'
 import EmptyState from '@/components/EmptyState'
 import ErrorState from '@/components/ErrorState'
+import MergeBar from '@/components/MergeBar'
+import ExportDialog from '@/components/ExportDialog'
 import { useContextData } from '@/hooks/useContextData'
 import type { MockMessage } from '@/mocks/frame'
 
@@ -24,6 +26,7 @@ function navigate(query: string): void {
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
+  const [exportOpen, setExportOpen] = useState(false)
   const data = useContextData()
   const params = new URLSearchParams(window.location.search)
   const view = params.get('view')
@@ -75,14 +78,28 @@ export default function App() {
             onToggleTheme={toggleTheme}
             onChangePolicy={data.setPolicy}
             onOpenKit={() => navigate('?view=kit')}
+            onOpenExport={() => setExportOpen(true)}
             frameLabel={frameLabel}
           />
           <TelemetryBar frame={data.frame} frameLabel={frameLabel} isMock={data.isMock} />
+          {data.mergeMode && (
+            <MergeBar
+              sessions={data.sessions}
+              currentSessionId={data.selectedSessionId}
+              selectedCount={data.selectedFrameIds.length}
+              onConfirm={data.moveFrames}
+              onCancel={data.toggleMerge}
+            />
+          )}
           <div className="workspace">
             <Sidebar
               sessions={data.sessions}
+              mergeMode={data.mergeMode}
+              selectedFrameIds={data.selectedFrameIds}
               onSelectSession={data.selectSession}
               onSelectFrame={data.selectFrame}
+              onToggleFrame={data.toggleFrameSelection}
+              onToggleMerge={data.toggleMerge}
             />
             <main className="main-column">
               <FrameHeader frame={data.frame} />
@@ -125,6 +142,13 @@ export default function App() {
             <Inspector frame={data.frame} />
           </div>
           <StatusBar frame={data.frame} isMock={data.isMock} />
+          {exportOpen && (
+            <ExportDialog
+              sessionTitle={data.frame.title}
+              onExport={data.exportSession}
+              onClose={() => setExportOpen(false)}
+            />
+          )}
         </>
       )}
     </div>
