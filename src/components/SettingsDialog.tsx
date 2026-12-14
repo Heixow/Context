@@ -28,8 +28,16 @@ const MODEL_OPTIONS = [
   { value: 'deepseek-reasoner', label: 'deepseek-reasoner（DeepSeek-R1）' }
 ]
 
-function modelOptions(model: string): Array<{ value: string; label: string }> {
+function modelOptions(
+  model: string,
+  extraModels: string[] = []
+): Array<{ value: string; label: string }> {
   const options = [...MODEL_OPTIONS]
+  for (const value of extraModels) {
+    if (!options.some((option) => option.value === value)) {
+      options.push({ value, label: value })
+    }
+  }
   if (model && !options.some((option) => option.value === model)) {
     options.push({ value: model, label: model })
   }
@@ -52,6 +60,8 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const [testResult, setTestResult] = useState<ConnectionTestResult>()
+  const [fetchedModels, setFetchedModels] = useState<string[]>([])
+  const [modelsNote, setModelsNote] = useState<string>()
   const dialogRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -151,6 +161,20 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
       return undefined
     })
 
+  const fetchModels = () =>
+    run(async () => {
+      setModelsNote(undefined)
+      const result = await window.api.config.testConnection()
+      if (!result.ok) return result.error.message
+      setFetchedModels(result.data.models)
+      setModelsNote(
+        result.data.models.length > 0
+          ? `已获取 ${result.data.models.length} 个模型，已填入下拉框`
+          : '服务未返回模型列表，仍使用预设选项'
+      )
+      return undefined
+    })
+
   const startProxy = () =>
     run(async () => {
       const result = await window.api.proxy.start({
@@ -210,7 +234,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
                 value={form.model}
                 onChange={(event) => setForm((f) => ({ ...f, model: event.target.value }))}
               >
-                {modelOptions(form.model).map((option) => (
+                {modelOptions(form.model, fetchedModels).map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
@@ -269,6 +293,14 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
               >
                 测试连接
               </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={fetchModels}
+                disabled={busy || isMock}
+              >
+                获取模型列表
+              </button>
             </div>
             {testResult && (
               <div className="dialog-note">
@@ -276,6 +308,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
                 个可用模型
               </div>
             )}
+            {modelsNote && <div className="dialog-note">{modelsNote}</div>}
           </section>
 
           <section className="settings-group">

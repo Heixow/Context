@@ -62,6 +62,7 @@ export interface ContextData {
   refresh: () => void
   createSession: () => void
   removeSession: (sessionId: string) => Promise<string | null>
+  renameSession: (sessionId: string, title: string) => Promise<string | null>
   importSession: () => Promise<string | null>
 }
 
@@ -359,6 +360,25 @@ export function useContextData(): ContextData {
 
   const toggleOverlap = useCallback(() => setShowOverlap((previous) => !previous), [])
 
+  const renameSession = useCallback(
+    async (sessionId: string, title: string): Promise<string | null> => {
+      if (forceMock) return 'mock 模式：无法重命名'
+      const trimmed = title.trim()
+      if (!trimmed) return '会话名称不能为空'
+      try {
+        const result = await window.api.sessions.update(sessionId, { title: trimmed })
+        if (!result.ok) return result.error.message
+        setSessions((previous) =>
+          previous.map((session) => (session.id === result.data.id ? result.data : session))
+        )
+        return null
+      } catch (cause) {
+        return toMessage(cause)
+      }
+    },
+    [forceMock]
+  )
+
   const importSession = useCallback(async (): Promise<string | null> => {
     if (forceMock) return 'mock 模式：无法导入'
     try {
@@ -517,6 +537,7 @@ export function useContextData(): ContextData {
     refresh: loadSessions,
     createSession,
     removeSession,
+    renameSession,
     importSession
   }
 }

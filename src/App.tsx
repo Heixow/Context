@@ -94,6 +94,7 @@ export default function App() {
           onSelectFrame={data.selectFrame}
           onCreateSession={data.createSession}
           onRemoveSession={data.removeSession}
+          onRenameSession={data.renameSession}
           onImportSession={data.importSession}
         />
         <main className="main-column">

@@ -8,6 +8,7 @@ interface SidebarProps {
   onSelectFrame: (frameId: string) => void
   onCreateSession: () => void
   onRemoveSession: (sessionId: string) => Promise<string | null>
+  onRenameSession: (sessionId: string, title: string) => Promise<string | null>
   onImportSession: () => Promise<string | null>
 }
 
@@ -17,12 +18,31 @@ export default function Sidebar({
   onSelectFrame,
   onCreateSession,
   onRemoveSession,
+  onRenameSession,
   onImportSession
 }: SidebarProps) {
   const [query, setQuery] = useState('')
   const [error, setError] = useState<string>()
   const [importing, setImporting] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [draft, setDraft] = useState('')
   const normalized = query.trim().toLowerCase()
+
+  const startRename = (session: MockSession) => {
+    setError(undefined)
+    setEditingId(session.id)
+    setDraft(session.title)
+  }
+
+  const commitRename = async () => {
+    const id = editingId
+    if (!id) return
+    setEditingId(null)
+    const title = draft.trim()
+    if (!title) return
+    const message = await onRenameSession(id, title)
+    if (message) setError(message)
+  }
 
   const handleDelete = async (session: MockSession) => {
     if (
@@ -90,13 +110,47 @@ export default function Sidebar({
         return (
           <div key={session.id} className={session.active ? 'sess sess-on' : 'sess'}>
             <div className="sess-row">
+              {editingId === session.id ? (
+                <div className="sess-main">
+                  <input
+                    className="sess-title-input"
+                    value={draft}
+                    autoFocus
+                    aria-label="会话名称"
+                    onChange={(event) => setDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault()
+                        void commitRename()
+                      } else if (event.key === 'Escape') {
+                        event.preventDefault()
+                        setEditingId(null)
+                      }
+                    }}
+                    onBlur={() => void commitRename()}
+                  />
+                  <div className="sess-meta">{session.meta}</div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="sess-main"
+                  title="双击重命名"
+                  onClick={() => onSelectSession(session.id)}
+                  onDoubleClick={() => startRename(session)}
+                >
+                  <div className="sess-title">{session.title}</div>
+                  <div className="sess-meta">{session.meta}</div>
+                </button>
+              )}
               <button
                 type="button"
-                className="sess-main"
-                onClick={() => onSelectSession(session.id)}
+                className="sess-rename"
+                aria-label={`重命名对话「${session.title}」`}
+                title="重命名对话"
+                onClick={() => startRename(session)}
               >
-                <div className="sess-title">{session.title}</div>
-                <div className="sess-meta">{session.meta}</div>
+                ✎
               </button>
               <button
                 type="button"
