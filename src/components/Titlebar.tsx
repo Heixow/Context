@@ -1,17 +1,22 @@
-import { useState } from 'react'
-
 export type Theme = 'light' | 'dark'
 
 interface TitlebarProps {
   theme: Theme
+  policy: 'auto' | 'suggest'
   onToggleTheme: () => void
+  onChangePolicy: (policy: 'auto' | 'suggest') => void
   onOpenKit: () => void
   frameLabel?: string
 }
 
-export default function Titlebar({ theme, onToggleTheme, onOpenKit, frameLabel }: TitlebarProps) {
-  const [mode, setMode] = useState<'auto' | 'suggest'>('auto')
-
+export default function Titlebar({
+  theme,
+  policy,
+  onToggleTheme,
+  onChangePolicy,
+  onOpenKit,
+  frameLabel
+}: TitlebarProps) {
   return (
     <header className="titlebar">
       <div className="brand">
@@ -26,17 +31,17 @@ export default function Titlebar({ theme, onToggleTheme, onOpenKit, frameLabel }
         <div className="seg" role="group" aria-label="自动匹配策略">
           <button
             type="button"
-            className={mode === 'auto' ? 'seg-item seg-item-on' : 'seg-item'}
-            aria-pressed={mode === 'auto'}
-            onClick={() => setMode('auto')}
+            className={policy === 'auto' ? 'seg-item seg-item-on' : 'seg-item'}
+            aria-pressed={policy === 'auto'}
+            onClick={() => onChangePolicy('auto')}
           >
             自动生效
           </button>
           <button
             type="button"
-            className={mode === 'suggest' ? 'seg-item seg-item-on' : 'seg-item'}
-            aria-pressed={mode === 'suggest'}
-            onClick={() => setMode('suggest')}
+            className={policy === 'suggest' ? 'seg-item seg-item-on' : 'seg-item'}
+            aria-pressed={policy === 'suggest'}
+            onClick={() => onChangePolicy('suggest')}
           >
             仅建议
           </button>

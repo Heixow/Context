@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Titlebar, { type Theme } from '@/components/Titlebar'
 import TelemetryBar from '@/components/TelemetryBar'
 import Sidebar from '@/components/Sidebar'
@@ -49,6 +49,20 @@ export default function App() {
     })
   }
 
+  const messages = useMemo<MockMessage[]>(() => {
+    if (!data.streamingText) return data.frame.messages
+    return [
+      ...data.frame.messages,
+      {
+        id: 'streaming',
+        role: 'assistant',
+        time: 'stream',
+        tokens: 0,
+        blocks: [{ type: 'text', text: data.streamingText }]
+      }
+    ]
+  }, [data.frame.messages, data.streamingText])
+
   return (
     <div className="app-shell">
       {view === 'kit' ? (
@@ -57,7 +71,9 @@ export default function App() {
         <>
           <Titlebar
             theme={theme}
+            policy={data.policy}
             onToggleTheme={toggleTheme}
+            onChangePolicy={data.setPolicy}
             onOpenKit={() => navigate('?view=kit')}
             frameLabel={frameLabel}
           />
@@ -93,9 +109,18 @@ export default function App() {
                   />
                 </div>
               ) : (
-                <Timeline messages={data.frame.messages} onToggleDecision={handleToggleDecision} />
+                <Timeline messages={messages} onToggleDecision={handleToggleDecision} />
               )}
-              <Composer />
+              <Composer
+                isMock={data.isMock}
+                streaming={Boolean(data.streamingText)}
+                chatError={data.chatError}
+                onSend={(text) => data.sendMessage(text)}
+                onConfirm={(text, dropFingerprints) =>
+                  data.sendMessage(text, dropFingerprints, true)
+                }
+                onClearError={data.clearChatError}
+              />
             </main>
             <Inspector frame={data.frame} />
           </div>

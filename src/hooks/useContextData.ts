@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { applyMatches, mergeSelection, validate } from '@shared/lib'
 import type {
   CapturedFrame,
+  ChatPreview,
   Decision,
   FrameSummary,
   MessageRole,
@@ -18,6 +19,13 @@ import {
 import { makeStressFrame } from '@/mocks/stress'
 
 export type ContextStatus = 'loading' | 'ready' | 'empty' | 'error'
+export type MatchingPolicy = 'auto' | 'suggest'
+
+export type SendOutcome =
+  | { status: 'started' }
+  | { status: 'needs_confirmation'; preview: ChatPreview }
+  | { status: 'error'; message: string }
+  | { status: 'mock' }
 
 export interface ContextData {
   status: ContextStatus
@@ -27,9 +35,19 @@ export interface ContextData {
   selectedFrameId: string | null
   isMock: boolean
   error?: string
+  policy: MatchingPolicy
+  streamingText: string
+  chatError?: string
   selectSession: (sessionId: string) => void
   selectFrame: (frameId: string) => void
   setDecision: (input: DecisionInput) => void
+  setPolicy: (policy: MatchingPolicy) => void
+  sendMessage: (
+    text: string,
+    dropFingerprints?: string[],
+    confirmed?: boolean
+  ) => Promise<SendOutcome>
+  clearChatError: () => void
   refresh: () => void
   createSession: () => void
 }
@@ -71,6 +89,9 @@ export function useContextData(): ContextData {
   const [selectedFrameId, setSelectedFrameId] = useState<string | null>(null)
   const [rawFrame, setRawFrame] = useState<CapturedFrame | null>(null)
   const [error, setError] = useState<string | undefined>()
+  const [policy, setPolicyState] = useState<MatchingPolicy>('auto')
+  const [streamingText, setStreamingText] = useState('')
+  const [chatError, setChatError] = useState<string | undefined>()
   const [mockDropped, setMockDropped] = useState<Set<string>>(
     () =>
       new Set(mock.frame.messages.filter((message) => message.dropped).map((message) => message.id))
@@ -214,15 +235,90 @@ export function useContextData(): ContextData {
     [fail, forceMock]
   )
 
+  const setPolicy = useCallback(
+    (next: MatchingPolicy) => {
+      setPolicyState(next)
+      if (forceMock) return
+      void (async () => {
+        try {
+          const result = await window.api.config.update({ matching: { policy: next } })
+          if (!result.ok) throw new Error(result.error.message)
+          setPolicyState(result.data.matching.policy)
+        } catch (cause) {
+          setChatError(toMessage(cause))
+        }
+      })()
+    },
+    [forceMock]
+  )
+
+  const sendMessage = useCallback(
+    async (
+      text: string,
+      dropFingerprints?: string[],
+      confirmed?: boolean
+    ): Promise<SendOutcome> => {
+      if (forceMock) return { status: 'mock' }
+      setChatError(undefined)
+      try {
+        const result = await window.api.chat.send({
+          sessionId: sessionRef.current,
+          text,
+          dropFingerprints,
+          confirmed
+        })
+        if (!result.ok) return { status: 'error', message: result.error.message }
+        if (result.data.status === 'needs_confirmation') {
+          return { status: 'needs_confirmation', preview: result.data.preview }
+        }
+        sessionRef.current = result.data.sessionId
+        setSelectedSessionId(result.data.sessionId)
+        return { status: 'started' }
+      } catch (cause) {
+        return { status: 'error', message: toMessage(cause) }
+      }
+    },
+    [forceMock]
+  )
+
+  const clearChatError = useCallback(() => setChatError(undefined), [])
+
   useEffect(() => {
     if (!forceMock) void loadSessions()
   }, [forceMock, loadSessions])
 
   useEffect(() => {
     if (forceMock) return
+    void (async () => {
+      const result = await window.api.config.read()
+      if (result.ok) setPolicyState(result.data.matching.policy)
+    })()
+  }, [forceMock])
+
+  useEffect(() => {
+    if (forceMock) return
     return window.api.events.on((event) => {
-      if (event.type === 'frames:changed' && event.sessionId === sessionRef.current) {
-        void openSession(event.sessionId, frameRef.current ?? undefined)
+      if (event.type === 'chat:delta') {
+        setStreamingText((previous) => previous + event.delta)
+        return
+      }
+      if (event.type === 'chat:done') {
+        setStreamingText('')
+        void openSession(event.sessionId, event.frameId)
+        return
+      }
+      if (event.type === 'chat:error') {
+        setStreamingText('')
+        setChatError(event.error.message)
+        return
+      }
+      if (event.type === 'frames:changed') {
+        if (!sessionRef.current || event.sessionId === sessionRef.current) {
+          void openSession(
+            event.sessionId,
+            event.sessionId === sessionRef.current ? (frameRef.current ?? undefined) : undefined
+          )
+        }
       }
     })
   }, [forceMock, openSession])
@@ -271,9 +367,15 @@ export function useContextData(): ContextData {
     selectedFrameId: forceMock ? mock.frame.id : selectedFrameId,
     isMock: forceMock,
     error,
+    policy,
+    streamingText,
+    chatError,
     selectSession,
     selectFrame,
     setDecision,
+    setPolicy,
+    sendMessage,
+    clearChatError,
     refresh: loadSessions,
     createSession
   }

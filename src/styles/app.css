@@ -678,13 +678,92 @@ pre.code {
 
 /* Composer */
 
+.composer-wrap {
+  flex: none;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+
 .composer {
   flex: none;
   display: flex;
   gap: 9px;
   padding: 11px var(--space-6) 13px;
-  border-top: 1px solid var(--line);
   background: var(--panel);
+}
+
+.composer-error {
+  padding: 8px var(--space-6);
+  border-bottom: 1px solid var(--line);
+  background: var(--drop-bg);
+  color: var(--drop-ink);
+  font-size: var(--text-xs);
+}
+
+.preview-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px var(--space-6) 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-2);
+}
+
+.preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.preview-close {
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+
+.preview-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.preview-list li {
+  display: flex;
+  gap: 8px;
+  font-size: var(--text-2xs);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.preview-list li span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-role {
+  flex: none;
+  font-family: var(--font-mono);
+  color: var(--drop-ink);
+}
+
+.preview-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.preview-tokens {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--muted);
 }
 
 .composer-input {
