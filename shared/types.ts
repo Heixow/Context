@@ -207,7 +207,7 @@ export interface ValidationResult {
 // ---------------------------------------------------------------------------
 
 export interface ProviderConfig {
-  /** OpenAI 兼容的 base URL，例如 https://api.openai.com/v1。 */
+  /** OpenAI 兼容的 base URL，例如 https://api.deepseek.com。 */
   baseUrl: string
   model: string
   temperature?: number
@@ -225,7 +225,7 @@ export interface MatchingConfig {
 export interface ProxyConfig {
   enabled: boolean
   port: number
-  /** 代理转发目标，例如 https://api.openai.com。 */
+  /** 代理转发目标，例如 https://api.deepseek.com。 */
   upstreamBaseUrl: string
 }
 

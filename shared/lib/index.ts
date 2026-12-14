@@ -26,3 +26,4 @@ export {
 export type { ParsedRequest, RequestBuildInput } from './parse'
 export { buildSeed, buildMarkdown } from './export'
 export { mergeAnnotations } from './session'
+export { tokenize, buildTokenCounts, findNovelWords } from './overlap'

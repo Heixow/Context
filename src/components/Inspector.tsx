@@ -10,7 +10,13 @@ const tabs: Array<{ key: Tab; label: string }> = [
   { key: 'tools', label: '工具定义' }
 ]
 
-function Overview({ frame }: { frame: MockFrame }) {
+interface OverviewProps {
+  frame: MockFrame
+  showOverlap?: boolean
+  onToggleOverlap?: () => void
+}
+
+function Overview({ frame, showOverlap, onToggleOverlap }: OverviewProps) {
   const ratio = frame.tokens > 0 ? frame.keptTokens / frame.tokens : 0
   const share = (value: number) => (frame.tokens > 0 ? (value / frame.tokens) * 100 : 0)
   const composition = [
@@ -21,6 +27,19 @@ function Overview({ frame }: { frame: MockFrame }) {
 
   return (
     <div className="inspector-body">
+      <div className="matchbox">
+        <div className="match-title">
+          <span>显示</span>
+        </div>
+        <label className="match-row inspector-switch">
+          <input type="checkbox" checked={showOverlap ?? true} onChange={onToggleOverlap} />
+          <span>高亮未出现词</span>
+        </label>
+        <div className="inspector-note">
+          把消息里没在上下文（系统提示 / 工具 / 其他消息）出现过的词标红。
+        </div>
+      </div>
+
       <div>
         <div className="section-label">用量</div>
         <div className="stat-row">
@@ -153,9 +172,11 @@ function ToolsPanel({ tools }: { tools: MockToolDef[] }) {
 
 interface InspectorProps {
   frame: MockFrame
+  showOverlap?: boolean
+  onToggleOverlap?: () => void
 }
 
-export default function Inspector({ frame }: InspectorProps) {
+export default function Inspector({ frame, showOverlap, onToggleOverlap }: InspectorProps) {
   const [tab, setTab] = useState<Tab>('overview')
 
   const handleTabKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -199,7 +220,9 @@ export default function Inspector({ frame }: InspectorProps) {
         aria-labelledby={`tab-${tab}`}
         className="inspector-panel"
       >
-        {tab === 'overview' && <Overview frame={frame} />}
+        {tab === 'overview' && (
+          <Overview frame={frame} showOverlap={showOverlap} onToggleOverlap={onToggleOverlap} />
+        )}
         {tab === 'system' && <SystemPanel blocks={frame.system} />}
         {tab === 'tools' && <ToolsPanel tools={frame.tools} />}
       </div>

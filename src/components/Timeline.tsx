@@ -35,13 +35,23 @@ export default function Timeline({
     return () => cancelAnimationFrame(frameId)
   }, [activeIndex, virtualizer])
 
-  const previousCountRef = useRef(messages.length)
+  const scrollAnchorRef = useRef<{ id: string; textLength: number }>({ id: '', textLength: 0 })
 
   useEffect(() => {
-    const appended = messages.length > previousCountRef.current
-    previousCountRef.current = messages.length
-    if (!appended || messages.at(-1)?.id !== 'streaming') return
-    virtualizer.scrollToIndex(messages.length - 1, { align: 'end' })
+    const last = messages.at(-1)
+    const lastId = last?.id ?? ''
+    const lastBlock = last?.blocks?.[0]
+    const textLength =
+      lastId === 'streaming' && lastBlock?.type === 'text' ? lastBlock.text.length : 0
+
+    const anchor = scrollAnchorRef.current
+    const isNewMessage = lastId !== anchor.id
+    const streamingGrew = lastId === 'streaming' && textLength > anchor.textLength
+    anchor.id = lastId
+    anchor.textLength = textLength
+
+    if (!isNewMessage && !streamingGrew) return
+    virtualizer.scrollToIndex(Math.max(0, messages.length - 1), { align: 'end' })
   }, [messages, virtualizer])
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

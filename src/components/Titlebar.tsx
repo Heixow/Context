@@ -7,6 +7,7 @@ interface TitlebarProps {
   onChangePolicy: (policy: 'auto' | 'suggest') => void
   onOpenExport: () => void
   onOpenSettings: () => void
+  onOpenContext: () => void
 }
 
 export default function Titlebar({
@@ -15,7 +16,8 @@ export default function Titlebar({
   onToggleTheme,
   onChangePolicy,
   onOpenExport,
-  onOpenSettings
+  onOpenSettings,
+  onOpenContext
 }: TitlebarProps) {
   return (
     <header className="titlebar">
@@ -44,6 +46,9 @@ export default function Titlebar({
             仅提示
           </button>
         </div>
+        <button type="button" className="tb-btn" onClick={onOpenContext}>
+          上下文
+        </button>
         <button type="button" className="tb-btn" onClick={onOpenSettings}>
           设置
         </button>

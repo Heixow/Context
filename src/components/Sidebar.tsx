@@ -10,6 +10,8 @@ interface SidebarProps {
   onSelectFrame: (frameId: string) => void
   onToggleFrame: (frameId: string) => void
   onToggleMerge: () => void
+  onCreateSession: () => void
+  onRemoveSession: (sessionId: string) => Promise<string | null>
 }
 
 export default function Sidebar({
@@ -19,10 +21,26 @@ export default function Sidebar({
   onSelectSession,
   onSelectFrame,
   onToggleFrame,
-  onToggleMerge
+  onToggleMerge,
+  onCreateSession,
+  onRemoveSession
 }: SidebarProps) {
   const [query, setQuery] = useState('')
+  const [deleteError, setDeleteError] = useState<string>()
   const normalized = query.trim().toLowerCase()
+
+  const handleDelete = async (session: MockSession) => {
+    if (
+      !window.confirm(
+        `确定删除对话「${session.title}」？该对话下的所有请求都会被删除，且无法恢复。`
+      )
+    ) {
+      return
+    }
+    setDeleteError(undefined)
+    const message = await onRemoveSession(session.id)
+    if (message) setDeleteError(message)
+  }
   const visibleSessions = normalized
     ? sessions.filter(
         (session) =>
@@ -35,9 +53,14 @@ export default function Sidebar({
     <aside className="sidebar" aria-label="对话列表">
       <div className="side-head">
         <span>对话</span>
-        <button type="button" className="side-action" onClick={onToggleMerge}>
-          {mergeMode ? '退出合并' : '合并请求'}
-        </button>
+        <div className="side-actions">
+          <button type="button" className="side-action" onClick={onCreateSession}>
+            ＋ 新建
+          </button>
+          <button type="button" className="side-action" onClick={onToggleMerge}>
+            {mergeMode ? '退出合并' : '合并请求'}
+          </button>
+        </div>
       </div>
 
       <input
@@ -57,15 +80,26 @@ export default function Sidebar({
 
         return (
           <div key={session.id} className={session.active ? 'sess sess-on' : 'sess'}>
-            <button
-              type="button"
-              className="sess-main"
-              onClick={() => onSelectSession(session.id)}
-              disabled={mergeMode}
-            >
-              <div className="sess-title">{session.title}</div>
-              <div className="sess-meta">{session.meta}</div>
-            </button>
+            <div className="sess-row">
+              <button
+                type="button"
+                className="sess-main"
+                onClick={() => onSelectSession(session.id)}
+                disabled={mergeMode}
+              >
+                <div className="sess-title">{session.title}</div>
+                <div className="sess-meta">{session.meta}</div>
+              </button>
+              <button
+                type="button"
+                className="sess-delete"
+                aria-label={`删除对话「${session.title}」`}
+                title="删除对话"
+                onClick={() => void handleDelete(session)}
+              >
+                ×
+              </button>
+            </div>
             {frames && frames.length > 0 && (
               <div className="frames">
                 {frames.map((frame) =>
@@ -100,6 +134,12 @@ export default function Sidebar({
       {sessions.length === 0 && <div className="sess-meta">还没有对话</div>}
       {sessions.length > 0 && visibleSessions.length === 0 && (
         <div className="sess-meta">没有找到匹配的内容</div>
+      )}
+
+      {deleteError && (
+        <div className="side-error" role="alert">
+          {deleteError}
+        </div>
       )}
 
       <div className="side-foot">

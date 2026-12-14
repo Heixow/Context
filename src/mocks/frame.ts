@@ -3,7 +3,7 @@ import type { MessageRole, ValidationIssue } from '@shared/types'
 export type Role = 'user' | 'assistant'
 
 export type MockBlock =
-  | { type: 'text'; text: string }
+  | { type: 'text'; text: string; novelWords?: string[] }
   | { type: 'list'; items: string[] }
   | { type: 'tool_use'; name: string; target: string; preview: string }
   | { type: 'tool_result'; label: string; preview: string; tag: string }

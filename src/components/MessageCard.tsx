@@ -1,11 +1,16 @@
 import { memo } from 'react'
 import type { MockBlock, MockMessage } from '@/mocks/frame'
+import MarkdownText from '@/utils/markdown'
 import { formatNumber } from '@/utils/format'
 
 function renderBlock(block: MockBlock, index: number) {
   switch (block.type) {
     case 'text':
-      return <p key={index}>{block.text}</p>
+      return (
+        <div className="md" key={index}>
+          <MarkdownText source={block.text} novelWords={block.novelWords} />
+        </div>
+      )
     case 'list':
       return (
         <ul key={index}>

@@ -23,6 +23,19 @@ function numberOrUndefined(value: string): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
+const MODEL_OPTIONS = [
+  { value: 'deepseek-chat', label: 'deepseek-chat（DeepSeek-V3）' },
+  { value: 'deepseek-reasoner', label: 'deepseek-reasoner（DeepSeek-R1）' }
+]
+
+function modelOptions(model: string): Array<{ value: string; label: string }> {
+  const options = [...MODEL_OPTIONS]
+  if (model && !options.some((option) => option.value === model)) {
+    options.push({ value: model, label: model })
+  }
+  return options
+}
+
 export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps) {
   const [config, setConfig] = useState<ConfigView | null>(null)
   const [proxy, setProxy] = useState<ProxyStatus | null>(null)
@@ -193,11 +206,16 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
             </label>
             <label className="settings-field">
               <span>模型名称</span>
-              <input
+              <select
                 value={form.model}
                 onChange={(event) => setForm((f) => ({ ...f, model: event.target.value }))}
-                placeholder="例如 deepseek-chat"
-              />
+              >
+                {modelOptions(form.model).map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </label>
             <details className="settings-advanced">
               <summary>高级选项</summary>

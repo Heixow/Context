@@ -9,6 +9,7 @@ import SkeletonTimeline from '@/components/SkeletonTimeline'
 import EmptyState from '@/components/EmptyState'
 import ErrorState from '@/components/ErrorState'
 import MergeBar from '@/components/MergeBar'
+import ContextDialog from '@/components/ContextDialog'
 import ExportDialog from '@/components/ExportDialog'
 import SettingsDialog from '@/components/SettingsDialog'
 import { useContextData } from '@/hooks/useContextData'
@@ -28,6 +29,7 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [exportOpen, setExportOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [contextOpen, setContextOpen] = useState(false)
   const data = useContextData()
   const params = new URLSearchParams(window.location.search)
   const status = params.get('state') ?? data.status
@@ -84,6 +86,7 @@ export default function App() {
         onChangePolicy={data.setPolicy}
         onOpenExport={() => setExportOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
+        onOpenContext={() => setContextOpen(true)}
       />
       {data.mergeMode && (
         <MergeBar
@@ -103,6 +106,8 @@ export default function App() {
           onSelectFrame={data.selectFrame}
           onToggleFrame={data.toggleFrameSelection}
           onToggleMerge={data.toggleMerge}
+          onCreateSession={data.createSession}
+          onRemoveSession={data.removeSession}
         />
         <main className="main-column">
           <FrameHeader frame={data.frame} />
@@ -151,7 +156,11 @@ export default function App() {
             onClearError={data.clearChatError}
           />
         </main>
-        <Inspector frame={data.frame} />
+        <Inspector
+          frame={data.frame}
+          showOverlap={data.showOverlap}
+          onToggleOverlap={data.toggleOverlap}
+        />
       </div>
       {exportOpen && (
         <ExportDialog
@@ -163,6 +172,7 @@ export default function App() {
       {settingsOpen && (
         <SettingsDialog isMock={data.isMock} onClose={() => setSettingsOpen(false)} />
       )}
+      {contextOpen && <ContextDialog frame={data.rawFrame} onClose={() => setContextOpen(false)} />}
     </div>
   )
 }

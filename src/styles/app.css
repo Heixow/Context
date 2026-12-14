@@ -240,6 +240,45 @@ button {
   color: var(--muted);
 }
 
+.sess-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sess-row .sess-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.sess-delete {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sess-delete:hover {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.side-error {
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-2xs);
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
 .frames {
   margin-top: 6px;
   display: flex;
@@ -481,6 +520,45 @@ button {
   padding: 1px 5px;
   border-radius: var(--radius-sm);
   background: var(--panel-2);
+}
+
+.msg-body pre {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.msg-body pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.msg-body h1,
+.msg-body h2,
+.msg-body h3,
+.msg-body h4 {
+  margin: 12px 0 4px;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.msg-body ol {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+
+.msg-body blockquote {
+  margin: 8px 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
 }
 
 .msg-dropped .msg-body,
@@ -1251,6 +1329,7 @@ pre.code {
 }
 
 .settings-field input,
+.settings-field select,
 .settings-key {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -1262,6 +1341,7 @@ pre.code {
 }
 
 .settings-field input:focus,
+.settings-field select:focus,
 .settings-key:focus {
   border-color: var(--line-strong);
 }
@@ -1340,4 +1420,48 @@ pre.code {
   .skeleton-line::after {
     animation: none;
   }
+}
+
+/* 新增内容高亮：消息里没在 system / tools / 其他消息出现过的内容 */
+.msg mark {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+.side-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.inspector-switch {
+  cursor: pointer;
+  gap: 8px;
+}
+
+.inspector-switch input {
+  accent-color: var(--accent);
+}
+
+.context-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.context-json {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  overflow: auto;
+  max-height: 60vh;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ink);
 }

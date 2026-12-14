@@ -40,12 +40,15 @@ export interface ContextData {
   status: ContextStatus
   sessions: MockSession[]
   frame: MockFrame
+  rawFrame: CapturedFrame | null
   selectedSessionId: string | null
   selectedFrameId: string | null
   isMock: boolean
   error?: string
   policy: MatchingPolicy
   streamingText: string
+  showOverlap: boolean
+  toggleOverlap: () => void
   chatError?: string
   mergeMode: boolean
   selectedFrameIds: string[]
@@ -65,6 +68,7 @@ export interface ContextData {
   clearChatError: () => void
   refresh: () => void
   createSession: () => void
+  removeSession: (sessionId: string) => Promise<string | null>
 }
 
 export interface DecisionInput {
@@ -106,6 +110,7 @@ export function useContextData(): ContextData {
   const [error, setError] = useState<string | undefined>()
   const [policy, setPolicyState] = useState<MatchingPolicy>('auto')
   const [streamingText, setStreamingText] = useState('')
+  const [showOverlap, setShowOverlap] = useState(true)
   const [chatError, setChatError] = useState<string | undefined>()
   const [mergeMode, setMergeMode] = useState(false)
   const [selectedFrameIds, setSelectedFrameIds] = useState<string[]>([])
@@ -339,6 +344,23 @@ export function useContextData(): ContextData {
 
   const clearChatError = useCallback(() => setChatError(undefined), [])
 
+  const removeSession = useCallback(
+    async (sessionId: string): Promise<string | null> => {
+      if (forceMock) return 'mock 模式：无法删除'
+      try {
+        const result = await window.api.sessions.remove(sessionId)
+        if (!result.ok) return result.error.message
+        await loadSessions()
+        return null
+      } catch (cause) {
+        return toMessage(cause)
+      }
+    },
+    [forceMock, loadSessions]
+  )
+
+  const toggleOverlap = useCallback(() => setShowOverlap((previous) => !previous), [])
+
   const toggleMerge = useCallback(() => {
     setMergeMode((previous) => !previous)
     setSelectedFrameIds([])
@@ -477,26 +499,38 @@ export function useContextData(): ContextData {
     const sessionTitle =
       sessions.find((session) => session.id === selectedSessionId)?.title ?? '加载中'
     if (!rawFrame) return emptyFrame(sessionTitle)
+
+    // 帧体里的 `messages` 是发送给上游的请求；助手回复单独存在 `response.message`。
+    // 展示时要把它拼回来，否则当前这轮的回复要等下一次发送才会作为历史出现。
+    const messages =
+      rawFrame.response?.message === undefined
+        ? rawFrame.messages
+        : [...rawFrame.messages, rawFrame.response.message]
+
     const effective = mergeSelection(selection?.annotations ?? {})
-    const match = applyMatches(rawFrame.messages, effective)
+    const match = applyMatches(messages, effective)
     const validation = validate(match.messages)
-    return frameToView(rawFrame, sessionTitle, {
+    return frameToView({ ...rawFrame, messages }, sessionTitle, {
       droppedFingerprints: new Set(match.removed),
       cascadedMessageIds: new Set(match.cascadedIds),
-      validationIssues: validation.issues
+      validationIssues: validation.issues,
+      showOverlap
     })
-  }, [forceMock, mockDisplayFrame, rawFrame, sessions, selectedSessionId, selection])
+  }, [forceMock, mockDisplayFrame, rawFrame, sessions, selectedSessionId, selection, showOverlap])
 
   return {
     status: forceMock ? 'ready' : status,
     sessions: displaySessions,
     frame: displayFrame,
+    rawFrame,
     selectedSessionId: forceMock ? 'session-compaction' : selectedSessionId,
     selectedFrameId: forceMock ? mock.frame.id : selectedFrameId,
     isMock: forceMock,
     error,
     policy,
     streamingText,
+    showOverlap,
+    toggleOverlap,
     chatError,
     mergeMode,
     selectedFrameIds,
@@ -511,6 +545,7 @@ export function useContextData(): ContextData {
     exportSession,
     clearChatError,
     refresh: loadSessions,
-    createSession
+    createSession,
+    removeSession
   }
 }

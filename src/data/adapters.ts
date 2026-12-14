@@ -1,4 +1,4 @@
-import { estimateTokens } from '@shared/lib'
+import { blocksToPlainText, buildTokenCounts, estimateTokens, findNovelWords } from '@shared/lib'
 import type {
   CapturedFrame,
   CapturedMessage,
@@ -32,11 +32,17 @@ function prettyJson(value: string): string {
   }
 }
 
-export function blocksToView(blocks: ContentBlock[]): MockBlock[] {
+export function blocksToView(blocks: ContentBlock[], counts?: Map<string, number>): MockBlock[] {
   return blocks.map((block): MockBlock => {
     switch (block.type) {
-      case 'text':
-        return { type: 'text', text: block.text }
+      case 'text': {
+        const novelWords = counts ? [...findNovelWords(block.text, counts)] : []
+        return {
+          type: 'text',
+          text: block.text,
+          novelWords: novelWords.length > 0 ? novelWords : undefined
+        }
+      }
       case 'tool_call':
         return {
           type: 'tool_use',
@@ -59,14 +65,18 @@ export function blocksToView(blocks: ContentBlock[]): MockBlock[] {
   })
 }
 
-export function messageToView(message: CapturedMessage, dropped: boolean): MockMessage {
+export function messageToView(
+  message: CapturedMessage,
+  dropped: boolean,
+  counts?: Map<string, number>
+): MockMessage {
   const textBlock = message.blocks.find((block) => block.type === 'text')
   return {
     id: message.id,
     role: message.role === 'user' ? 'user' : 'assistant',
     time: toTime(message.createdAt),
     tokens: message.tokenEstimate,
-    blocks: blocksToView(message.blocks),
+    blocks: blocksToView(message.blocks, counts),
     dropped,
     fingerprint: message.fingerprint,
     originalRole: message.role,
@@ -88,6 +98,8 @@ export interface FrameViewOptions {
   droppedFingerprints?: Set<string>
   cascadedMessageIds?: Set<string>
   validationIssues?: ValidationIssue[]
+  /** 是否计算「上下文重叠高亮」；关闭时文本块不携带 highlights。 */
+  showOverlap?: boolean
 }
 
 export function frameToView(
@@ -102,10 +114,27 @@ export function frameToView(
     ? [{ id: 'system', label: '系统提示', text: systemText, tokens: estimateTokens(systemText) }]
     : []
   const tools = frame.tools.map(toolToView)
+
+  // 上下文语料：system + tools + 所有消息，用于计算「没在上下文出现」的新增内容高亮。
+  const showOverlap = options.showOverlap ?? true
+  const tokenCounts = showOverlap
+    ? buildTokenCounts([
+        frame.system ?? '',
+        ...frame.tools.map(
+          (tool) =>
+            `${tool.name} ${tool.description ?? ''} ${
+              tool.parameters === undefined ? '' : JSON.stringify(tool.parameters)
+            }`
+        ),
+        ...frame.messages.map((message) => blocksToPlainText(message.blocks))
+      ])
+    : undefined
+
   const messages = frame.messages.map((message) =>
     messageToView(
       message,
-      droppedFingerprints.has(message.fingerprint) || cascadedMessageIds.has(message.id)
+      droppedFingerprints.has(message.fingerprint) || cascadedMessageIds.has(message.id),
+      tokenCounts
     )
   )
 
