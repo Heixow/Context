@@ -19,7 +19,7 @@ export default function FrameHeader({ frame }: FrameHeaderProps) {
         </div>
       </div>
       <div className="tokens">
-        <b>{formatNumber(frame.tokens)}</b> input tokens
+        <b>{formatNumber(frame.tokens)}</b> 输入 tokens
         <div className="spark" aria-hidden="true">
           {sparkHeights.map((height, index) => (
             <i

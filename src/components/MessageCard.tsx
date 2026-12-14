@@ -20,7 +20,7 @@ function renderBlock(block: MockBlock, index: number) {
           <div className="tool-head">
             <span className="tool-name">{block.name}</span>
             <span>{block.target}</span>
-            <span className="tag">tool_use</span>
+            <span className="tag">工具调用</span>
           </div>
           <pre className="code">{block.preview}</pre>
         </div>
@@ -29,7 +29,7 @@ function renderBlock(block: MockBlock, index: number) {
       return (
         <div className="toolresult" key={index}>
           <div className="tool-head">
-            <span className="tool-name">tool_result</span>
+            <span className="tool-name">工具结果</span>
             <span>{block.label}</span>
             <span className="tag">{block.tag}</span>
           </div>
@@ -50,12 +50,12 @@ function MessageCard({ message, onToggleDecision }: MessageCardProps) {
   return (
     <article className={message.dropped ? 'msg msg-dropped' : 'msg'}>
       <div className="msg-head">
-        <span className="role">{message.role.toUpperCase()}</span>
+        <span className="role">{message.role === 'user' ? '用户' : '助手'}</span>
         <span className="time">{message.time}</span>
         {message.dropped ? (
           <span className="drop-tag">已丢弃 · 指纹匹配</span>
         ) : (
-          <span className="tok">{formatNumber(message.tokens)} tok</span>
+          <span className="tok">{formatNumber(message.tokens)} token</span>
         )}
         {onToggleDecision && message.fingerprint && (
           <button

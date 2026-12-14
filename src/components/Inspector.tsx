@@ -9,8 +9,8 @@ type Tab = 'overview' | 'system' | 'tools'
 
 const tabs: Array<{ key: Tab; label: string }> = [
   { key: 'overview', label: '概览' },
-  { key: 'system', label: 'SYSTEM' },
-  { key: 'tools', label: 'TOOLS' }
+  { key: 'system', label: '系统' },
+  { key: 'tools', label: '工具' }
 ]
 
 function Overview({ frame }: { frame: MockFrame }) {
@@ -18,9 +18,9 @@ function Overview({ frame }: { frame: MockFrame }) {
   const offset = CIRCUMFERENCE * (1 - ratio)
   const share = (value: number) => (frame.tokens > 0 ? (value / frame.tokens) * 100 : 0)
   const composition = [
-    { label: 'SYSTEM', value: frame.composition.system },
-    { label: 'TOOLS', value: frame.composition.tools },
-    { label: 'MESSAGES', value: frame.composition.messages }
+    { label: '系统', value: frame.composition.system },
+    { label: '工具', value: frame.composition.tools },
+    { label: '消息', value: frame.composition.messages }
   ]
 
   return (
@@ -96,7 +96,7 @@ function Overview({ frame }: { frame: MockFrame }) {
           <span>{frame.matchCount} 条</span>
         </div>
         <div className="match-row">
-          <span>tool 配对校验</span>
+          <span>工具配对校验</span>
           <span className={frame.validationOk ? 'ok' : undefined}>
             {frame.validationOk ? '通过' : '待检查'}
           </span>
@@ -116,7 +116,7 @@ function Overview({ frame }: { frame: MockFrame }) {
         </div>
         {frame.validationOk ? (
           <div className="match-row">
-            <span>tool 配对与角色交替</span>
+            <span>工具配对与角色交替</span>
             <span>正常</span>
           </div>
         ) : (
@@ -163,7 +163,7 @@ function SystemPanel({ blocks }: { blocks: MockSystemBlock[] }) {
           <p className="inspector-text">{block.text}</p>
         </div>
       ))}
-      <div className="inspector-note">SYSTEM 恒保留，不参与丢弃。</div>
+      <div className="inspector-note">系统恒保留，不参与丢弃。</div>
     </div>
   )
 }
@@ -181,7 +181,7 @@ function ToolsPanel({ tools }: { tools: MockToolDef[] }) {
           <pre className="code inspector-code">{tool.schema}</pre>
         </div>
       ))}
-      <div className="inspector-note">TOOLS 定义恒保留；移除工具会导致对应调用无法解析。</div>
+      <div className="inspector-note">工具定义恒保留；移除工具会导致对应调用无法解析。</div>
     </div>
   )
 }

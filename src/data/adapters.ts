@@ -48,7 +48,7 @@ export function blocksToView(blocks: ContentBlock[]): MockBlock[] {
         return {
           type: 'tool_result',
           label: block.isError ? '工具错误' : '工具结果',
-          tag: block.isError ? 'error' : 'result',
+          tag: block.isError ? '错误' : '结果',
           preview: block.content
         }
       case 'image':

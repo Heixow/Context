@@ -33,7 +33,7 @@ export default function Titlebar({
         当前帧 <span aria-hidden="true">›</span> <b>{frameLabel ?? '—'}</b>
       </div>
       <div className="actions">
-        <span className="chip">MODEL · {model}</span>
+        <span className="chip">模型 · {model}</span>
         <div className="seg" role="group" aria-label="自动匹配策略">
           <button
             type="button"
@@ -59,7 +59,7 @@ export default function Titlebar({
           导出
         </button>
         <button type="button" className="theme-btn" onClick={onOpenKit} aria-label="打开组件图鉴">
-          KIT
+          图鉴
         </button>
         <button
           type="button"
@@ -67,7 +67,7 @@ export default function Titlebar({
           onClick={onToggleTheme}
           aria-label={theme === 'dark' ? '切换到亮色主题' : '切换到暗色主题'}
         >
-          {theme === 'dark' ? 'DARK' : 'LIGHT'}
+          {theme === 'dark' ? '深色' : '浅色'}
         </button>
       </div>
     </header>

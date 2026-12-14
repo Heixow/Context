@@ -172,16 +172,16 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
         onClick={(event) => event.stopPropagation()}
       >
         <div className="dialog-head">
-          <h2>设置 · Provider 与代理</h2>
+          <h2>设置 · 模型服务与代理</h2>
           <button type="button" className="preview-close" onClick={onClose}>
             关闭
           </button>
         </div>
         <div className="dialog-body settings-body">
           <section className="settings-group">
-            <h3>Provider</h3>
+            <h3>模型服务</h3>
             <label className="settings-field">
-              <span>Base URL</span>
+              <span>基础地址</span>
               <input
                 value={form.baseUrl}
                 onChange={(event) => setForm((f) => ({ ...f, baseUrl: event.target.value }))}
@@ -189,7 +189,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
               />
             </label>
             <label className="settings-field">
-              <span>Model</span>
+              <span>模型</span>
               <input
                 value={form.model}
                 onChange={(event) => setForm((f) => ({ ...f, model: event.target.value }))}
@@ -198,7 +198,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
             </label>
             <div className="settings-row">
               <label className="settings-field">
-                <span>Temperature</span>
+                <span>温度</span>
                 <input
                   type="number"
                   step="0.1"
@@ -209,7 +209,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
                 />
               </label>
               <label className="settings-field">
-                <span>Max Tokens</span>
+                <span>最大 token</span>
                 <input
                   type="number"
                   min="1"
@@ -233,7 +233,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
                 onClick={saveProvider}
                 disabled={busy || isMock}
               >
-                保存 Provider
+                保存模型服务
               </button>
               <button
                 type="button"
@@ -252,7 +252,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
           </section>
 
           <section className="settings-group">
-            <h3>API Key {config?.hasApiKey ? '· 已保存' : ''}</h3>
+            <h3>API 密钥 {config?.hasApiKey ? '· 已保存' : ''}</h3>
             <div className="settings-row">
               <input
                 type="password"
@@ -294,7 +294,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
                 />
               </label>
               <label className="settings-field">
-                <span>上游 Base URL</span>
+                <span>上游地址</span>
                 <input
                   value={form.upstreamBaseUrl}
                   onChange={(event) =>
@@ -335,7 +335,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
           )}
           {isMock && (
             <div className="dialog-note">
-              mock 模式：设置已禁用，请在 Electron 应用内接入真实 Provider。
+              mock 模式：设置已禁用，请在 Electron 应用内接入真实模型服务。
             </div>
           )}
         </div>

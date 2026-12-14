@@ -80,7 +80,7 @@ export default function Timeline({
   return (
     <div className="timeline">
       <div className="sysbar">
-        <span>SYSTEM + TOOLS · {formatNumber(reservedTokens)} tokens · 恒保留</span>
+        <span>系统 + 工具 · {formatNumber(reservedTokens)} tokens · 恒保留</span>
         <span>{messages.length} 条消息 · J/K 浏览</span>
       </div>
       <div

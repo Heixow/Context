@@ -10,18 +10,18 @@ interface TelemetryBarProps {
 export default function TelemetryBar({ frame, frameLabel, isMock }: TelemetryBarProps) {
   return (
     <div className="telemetry" role="status" aria-label="帧遥测">
-      <span>FRAME {frameLabel ?? frame.id}</span>
+      <span>帧 {frameLabel ?? frame.id}</span>
       <span className="t-sep" aria-hidden="true" />
-      <span>INPUT {formatNumber(frame.tokens)}</span>
+      <span>输入 {formatNumber(frame.tokens)}</span>
       <span className="t-sep" aria-hidden="true" />
-      <span>KEPT {formatNumber(frame.keptTokens)}</span>
+      <span>保留 {formatNumber(frame.keptTokens)}</span>
       <span className="t-sep" aria-hidden="true" />
-      <span>DROPPED {formatNumber(frame.droppedTokens)}</span>
+      <span>丢弃 {formatNumber(frame.droppedTokens)}</span>
       <span className="t-sep" aria-hidden="true" />
-      <span>MATCH {frame.matchCount}</span>
+      <span>匹配 {frame.matchCount}</span>
       <span className="t-sep" aria-hidden="true" />
-      <span className="t-ok">{frame.validationOk ? 'SYNC OK' : 'CHECK'}</span>
-      <span className="t-right">{isMock ? 'MOCK DATA' : 'LOCAL · 127.0.0.1:8787'}</span>
+      <span className="t-ok">{frame.validationOk ? '校验通过' : '待检查'}</span>
+      <span className="t-right">{isMock ? '本地 mock 数据' : '本地 · 127.0.0.1:8787'}</span>
     </div>
   )
 }

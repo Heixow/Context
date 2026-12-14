@@ -77,13 +77,13 @@ export default function KitchenSink({ theme, onToggleTheme, onExit }: KitchenSin
     <div className="kit">
       <header className="kit-header">
         <div>
-          <div className="kit-eyebrow">M0 · DESIGN SYSTEM</div>
+          <div className="kit-eyebrow">M0 · 设计系统</div>
           <h1>组件图鉴</h1>
           <p className="kit-sub">基础组件与完整状态；亮暗双模式同步验收。</p>
         </div>
         <div className="kit-actions">
           <button type="button" className="theme-btn" onClick={onToggleTheme}>
-            {theme === 'dark' ? 'DARK' : 'LIGHT'}
+            {theme === 'dark' ? '深色' : '浅色'}
           </button>
           <button type="button" className="btn btn-secondary" onClick={onExit}>
             返回应用
@@ -108,15 +108,15 @@ export default function KitchenSink({ theme, onToggleTheme, onExit }: KitchenSin
         <h2>字体</h2>
         <div className="kit-grid">
           <div className="kit-card">
-            <div className="kit-note">DISPLAY · GEIST 600</div>
+            <div className="kit-note">标题 · GEIST 600</div>
             <div className="type-display">Context</div>
           </div>
           <div className="kit-card">
-            <div className="kit-note">BODY · 13PX / 1.65</div>
+            <div className="kit-note">正文 · 13PX / 1.65</div>
             <p className="type-body">消息正文保持常规行高与字号，密度只作用于元数据。</p>
           </div>
           <div className="kit-card">
-            <div className="kit-note">MONO · TABULAR NUMS</div>
+            <div className="kit-note">等宽 · 表格数字</div>
             <div className="type-mono">input_tokens 18,432</div>
             <div className="type-mono">cache_read 2,048</div>
           </div>
@@ -127,7 +127,7 @@ export default function KitchenSink({ theme, onToggleTheme, onExit }: KitchenSin
         <h2>控件</h2>
         <div className="kit-grid">
           <div className="kit-card">
-            <div className="kit-note">BUTTONS</div>
+            <div className="kit-note">按钮</div>
             <div className="kit-row">
               <button type="button" className="btn">
                 发送
@@ -144,16 +144,16 @@ export default function KitchenSink({ theme, onToggleTheme, onExit }: KitchenSin
             </div>
           </div>
           <div className="kit-card">
-            <div className="kit-note">CHIPS & TAGS</div>
+            <div className="kit-note">徽标与标签</div>
             <div className="kit-row">
               <span className="chip">Anthropic · claude-sonnet-5</span>
-              <span className="tag">tool_use</span>
-              <span className="tag">file</span>
+              <span className="tag">工具调用</span>
+              <span className="tag">文件</span>
               <span className="drop-tag">已丢弃 · 指纹匹配</span>
             </div>
           </div>
           <div className="kit-card">
-            <div className="kit-note">INPUT</div>
+            <div className="kit-note">输入</div>
             <input
               className="composer-input"
               placeholder="搜索捕获、消息或工具"
@@ -183,7 +183,7 @@ export default function KitchenSink({ theme, onToggleTheme, onExit }: KitchenSin
         <h2>数据</h2>
         <div className="kit-grid">
           <div className="kit-card">
-            <div className="kit-note">RETAINED</div>
+            <div className="kit-note">保留</div>
             <div className="gauge">
               <svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true">
                 <circle cx="43" cy="43" r="34" fill="none" stroke="var(--bar-bg)" strokeWidth="6" />
@@ -206,24 +206,24 @@ export default function KitchenSink({ theme, onToggleTheme, onExit }: KitchenSin
             </div>
           </div>
           <div className="kit-card kit-card-wide">
-            <div className="kit-note">COMPOSITION</div>
+            <div className="kit-note">构成</div>
             <div className="breakdown">
               <div className="brow">
-                <span>SYSTEM</span>
+                <span>系统</span>
                 <div className="mini">
                   <span style={{ width: '17%' }} />
                 </div>
                 <span className="num">3,104</span>
               </div>
               <div className="brow">
-                <span>TOOLS</span>
+                <span>工具</span>
                 <div className="mini">
                   <span style={{ width: '17%' }} />
                 </div>
                 <span className="num">3,096</span>
               </div>
               <div className="brow">
-                <span>MESSAGES</span>
+                <span>消息</span>
                 <div className="mini">
                   <span style={{ width: '66%' }} />
                 </div>
@@ -238,11 +238,11 @@ export default function KitchenSink({ theme, onToggleTheme, onExit }: KitchenSin
         <h2>状态</h2>
         <div className="kit-grid kit-grid-states">
           <div className="kit-card">
-            <div className="kit-note">LOADING</div>
+            <div className="kit-note">加载中</div>
             <SkeletonTimeline rows={2} />
           </div>
           <div className="kit-card">
-            <div className="kit-note">EMPTY</div>
+            <div className="kit-note">空态</div>
             <EmptyState
               title="还没有捕获"
               description="把客户端指向 127.0.0.1:8787，或在应用内发起一次对话。"
@@ -250,10 +250,10 @@ export default function KitchenSink({ theme, onToggleTheme, onExit }: KitchenSin
             />
           </div>
           <div className="kit-card">
-            <div className="kit-note">ERROR</div>
+            <div className="kit-note">错误</div>
             <ErrorState
               title="配对校验未通过"
-              description="消息 msg-4 的 tool_use 已被丢弃，但对应的 tool_result 仍在保留集合中。"
+              description="消息 msg-4 的工具调用已被丢弃，但对应的工具结果仍在保留集合中。"
               actionLabel="定位问题"
             />
           </div>
