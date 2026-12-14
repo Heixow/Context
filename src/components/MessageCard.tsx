@@ -53,18 +53,19 @@ function MessageCard({ message, onToggleDecision }: MessageCardProps) {
         <span className="role">{message.role === 'user' ? '用户' : '助手'}</span>
         <span className="time">{message.time}</span>
         {message.dropped ? (
-          <span className="drop-tag">已丢弃 · 指纹匹配</span>
+          <span className="drop-tag">已移除</span>
         ) : (
-          <span className="tok">{formatNumber(message.tokens)} token</span>
+          <span className="tok">{formatNumber(message.tokens)} tokens</span>
         )}
         {onToggleDecision && message.fingerprint && (
           <button
             type="button"
             className={message.dropped ? 'decision-btn decision-on' : 'decision-btn'}
             aria-pressed={message.dropped ?? false}
+            title={message.dropped ? '让模型重新看到这条消息' : '发送时不再包含这条消息'}
             onClick={() => onToggleDecision(message)}
           >
-            {message.dropped ? '恢复' : '丢弃'}
+            {message.dropped ? '恢复' : '移除'}
           </button>
         )}
       </div>

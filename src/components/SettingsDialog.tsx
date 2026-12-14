@@ -172,7 +172,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
         onClick={(event) => event.stopPropagation()}
       >
         <div className="dialog-head">
-          <h2>设置 · 模型服务与代理</h2>
+          <h2>设置</h2>
           <button type="button" className="preview-close" onClick={onClose}>
             关闭
           </button>
@@ -180,52 +180,60 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
         <div className="dialog-body settings-body">
           <section className="settings-group">
             <h3>模型服务</h3>
+            <p className="settings-desc">
+              填写模型服务商提供的接口地址和模型名称。保存后就可以在本应用里直接对话。
+            </p>
             <label className="settings-field">
-              <span>基础地址</span>
+              <span>接口地址</span>
               <input
                 value={form.baseUrl}
                 onChange={(event) => setForm((f) => ({ ...f, baseUrl: event.target.value }))}
-                placeholder="https://api.openai.com/v1"
+                placeholder="例如 https://api.openai.com/v1"
               />
             </label>
             <label className="settings-field">
-              <span>模型</span>
+              <span>模型名称</span>
               <input
                 value={form.model}
                 onChange={(event) => setForm((f) => ({ ...f, model: event.target.value }))}
-                placeholder="gpt-4o-mini"
+                placeholder="例如 gpt-4o-mini"
               />
             </label>
-            <div className="settings-row">
-              <label className="settings-field">
-                <span>温度</span>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="2"
-                  value={form.temperature}
-                  onChange={(event) => setForm((f) => ({ ...f, temperature: event.target.value }))}
-                />
-              </label>
-              <label className="settings-field">
-                <span>最大 token</span>
-                <input
-                  type="number"
-                  min="1"
-                  value={form.maxTokens}
-                  onChange={(event) => setForm((f) => ({ ...f, maxTokens: event.target.value }))}
-                />
-              </label>
-              <label className="settings-check">
-                <input
-                  type="checkbox"
-                  checked={form.stream}
-                  onChange={(event) => setForm((f) => ({ ...f, stream: event.target.checked }))}
-                />
-                <span>流式</span>
-              </label>
-            </div>
+            <details className="settings-advanced">
+              <summary>高级选项</summary>
+              <div className="settings-row">
+                <label className="settings-field">
+                  <span>温度（越高回答越随机）</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="2"
+                    value={form.temperature}
+                    onChange={(event) =>
+                      setForm((f) => ({ ...f, temperature: event.target.value }))
+                    }
+                  />
+                </label>
+                <label className="settings-field">
+                  <span>最大输出 tokens</span>
+                  <input
+                    type="number"
+                    min="1"
+                    value={form.maxTokens}
+                    onChange={(event) => setForm((f) => ({ ...f, maxTokens: event.target.value }))}
+                  />
+                </label>
+                <label className="settings-check">
+                  <input
+                    type="checkbox"
+                    checked={form.stream}
+                    onChange={(event) => setForm((f) => ({ ...f, stream: event.target.checked }))}
+                  />
+                  <span>边生成边显示</span>
+                </label>
+              </div>
+            </details>
             <div className="settings-actions">
               <button
                 type="button"
@@ -233,7 +241,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
                 onClick={saveProvider}
                 disabled={busy || isMock}
               >
-                保存模型服务
+                保存
               </button>
               <button
                 type="button"
@@ -246,20 +254,22 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
             </div>
             {testResult && (
               <div className="dialog-note">
-                连接成功 · {testResult.latencyMs}ms · 发现 {testResult.models.length} 个模型
+                连接成功 · 用时 {testResult.latencyMs}ms · 找到 {testResult.models.length}{' '}
+                个可用模型
               </div>
             )}
           </section>
 
           <section className="settings-group">
-            <h3>API 密钥 {config?.hasApiKey ? '· 已保存' : ''}</h3>
+            <h3>接口密钥{config?.hasApiKey ? '（已保存）' : ''}</h3>
+            <p className="settings-desc">密钥只保存在本机，不会上传到任何地方。</p>
             <div className="settings-row">
               <input
                 type="password"
                 className="settings-key"
                 value={apiKey}
                 onChange={(event) => setApiKey(event.target.value)}
-                placeholder="sk-…（仅本地加密存储，不回显）"
+                placeholder="粘贴你的 API 密钥（形如 sk-…）"
               />
               <button
                 type="button"
@@ -281,7 +291,11 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
           </section>
 
           <section className="settings-group">
-            <h3>反向代理 {proxy?.running ? '· 运行中' : ''}</h3>
+            <h3>本地转发代理{proxy?.running ? '（运行中）' : ''}</h3>
+            <p className="settings-desc">
+              打开后，把其他客户端（例如 Claude
+              Code）的接口地址改成下面的本地地址，就能在这里看到它们实际发出的请求。
+            </p>
             <div className="settings-row">
               <label className="settings-field">
                 <span>端口</span>
@@ -294,13 +308,13 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
                 />
               </label>
               <label className="settings-field">
-                <span>上游地址</span>
+                <span>转发到哪里（上游地址）</span>
                 <input
                   value={form.upstreamBaseUrl}
                   onChange={(event) =>
                     setForm((f) => ({ ...f, upstreamBaseUrl: event.target.value }))
                   }
-                  placeholder="https://api.openai.com"
+                  placeholder="例如 https://api.openai.com"
                 />
               </label>
             </div>
@@ -324,7 +338,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
                   启动代理
                 </button>
               )}
-              {proxy?.url && <span className="settings-hint">外部客户端指向 {proxy.url}</span>}
+              {proxy?.url && <span className="settings-hint">其他客户端填写：{proxy.url}</span>}
             </div>
           </section>
 
@@ -334,9 +348,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
             </div>
           )}
           {isMock && (
-            <div className="dialog-note">
-              mock 模式：设置已禁用，请在 Electron 应用内接入真实模型服务。
-            </div>
+            <div className="dialog-note">演示模式下不能修改设置。请在桌面应用中打开本页面。</div>
           )}
         </div>
       </div>

@@ -80,15 +80,15 @@ export default function Timeline({
   return (
     <div className="timeline">
       <div className="sysbar">
-        <span>系统 + 工具 · {formatNumber(reservedTokens)} tokens · 恒保留</span>
-        <span>{messages.length} 条消息 · J/K 浏览</span>
+        <span>系统提示与工具定义 · {formatNumber(reservedTokens)} tokens · 始终保留</span>
+        <span>共 {messages.length} 条消息 · 按 J / K 切换</span>
       </div>
       <div
         className="timeline-scroll"
         ref={scrollRef}
         tabIndex={0}
         role="list"
-        aria-label="消息时间线"
+        aria-label="消息列表"
         onKeyDown={handleKeyDown}
       >
         <div className="timeline-inner" style={{ height: virtualizer.getTotalSize() }}>

@@ -32,11 +32,11 @@ export default function Sidebar({
     : sessions
 
   return (
-    <aside className="sidebar" aria-label="会话列表">
+    <aside className="sidebar" aria-label="对话列表">
       <div className="side-head">
-        <span>会话</span>
+        <span>对话</span>
         <button type="button" className="side-action" onClick={onToggleMerge}>
-          {mergeMode ? '退出合并' : '＋ 合并'}
+          {mergeMode ? '退出合并' : '合并请求'}
         </button>
       </div>
 
@@ -44,8 +44,8 @@ export default function Sidebar({
         className="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="搜索会话、消息或工具"
-        aria-label="搜索"
+        placeholder="搜索对话或请求"
+        aria-label="搜索对话"
       />
 
       {visibleSessions.map((session) => {
@@ -97,14 +97,14 @@ export default function Sidebar({
         )
       })}
 
-      {sessions.length === 0 && <div className="sess-meta">暂无会话</div>}
+      {sessions.length === 0 && <div className="sess-meta">还没有对话</div>}
       {sessions.length > 0 && visibleSessions.length === 0 && (
-        <div className="sess-meta">没有匹配结果</div>
+        <div className="sess-meta">没有找到匹配的内容</div>
       )}
 
       <div className="side-foot">
         <span className="dot" aria-hidden="true" />
-        127.0.0.1:8787 · 代理开启
+        本地代理已开启 · 127.0.0.1:8787
       </div>
     </aside>
   )

@@ -2,20 +2,16 @@ import { useState, type KeyboardEvent } from 'react'
 import type { MockFrame, MockSystemBlock, MockToolDef } from '@/mocks/frame'
 import { formatNumber, formatPercent } from '@/utils/format'
 
-const RADIUS = 34
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS
-
 type Tab = 'overview' | 'system' | 'tools'
 
 const tabs: Array<{ key: Tab; label: string }> = [
   { key: 'overview', label: '概览' },
-  { key: 'system', label: '系统' },
-  { key: 'tools', label: '工具' }
+  { key: 'system', label: '系统提示' },
+  { key: 'tools', label: '工具定义' }
 ]
 
 function Overview({ frame }: { frame: MockFrame }) {
   const ratio = frame.tokens > 0 ? frame.keptTokens / frame.tokens : 0
-  const offset = CIRCUMFERENCE * (1 - ratio)
   const share = (value: number) => (frame.tokens > 0 ? (value / frame.tokens) * 100 : 0)
   const composition = [
     { label: '系统', value: frame.composition.system },
@@ -25,54 +21,28 @@ function Overview({ frame }: { frame: MockFrame }) {
 
   return (
     <div className="inspector-body">
-      <div className="gauge-row">
-        <div className="gauge">
-          <svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true">
-            <circle cx="43" cy="43" r={RADIUS} fill="none" stroke="var(--bar-bg)" strokeWidth="6" />
-            <circle
-              cx="43"
-              cy="43"
-              r={RADIUS}
-              fill="none"
-              stroke="var(--accent)"
-              strokeWidth="6"
-              strokeDasharray={CIRCUMFERENCE}
-              strokeDashoffset={offset}
-              transform="rotate(-90 43 43)"
-            />
-            <circle
-              cx="43"
-              cy="43"
-              r="41"
-              fill="none"
-              stroke="var(--line)"
-              strokeWidth="1"
-              strokeDasharray="2 4"
-            />
-          </svg>
-          <div className="gauge-label">
-            <b>{formatPercent(ratio, 0)}</b>
-            <span>保留</span>
-          </div>
+      <div>
+        <div className="section-label">用量</div>
+        <div className="stat-row">
+          <span>输入总量</span>
+          <b>{formatNumber(frame.tokens)}</b>
         </div>
-        <div className="gauge-stats">
-          <div className="stat-row">
-            <span>总上下文</span>
-            <b>{formatNumber(frame.tokens)}</b>
-          </div>
-          <div className="stat-row">
-            <span>保留</span>
-            <b>{formatNumber(frame.keptTokens)}</b>
-          </div>
-          <div className="stat-row">
-            <span>丢弃</span>
-            <b>{formatNumber(frame.droppedTokens)}</b>
-          </div>
+        <div className="stat-row">
+          <span>保留</span>
+          <b>{formatNumber(frame.keptTokens)}</b>
+        </div>
+        <div className="stat-row">
+          <span>已移除</span>
+          <b>{formatNumber(frame.droppedTokens)}</b>
+        </div>
+        <div className="stat-row">
+          <span>保留比例</span>
+          <b>{formatPercent(ratio, 0)}</b>
         </div>
       </div>
 
       <div>
-        <div className="section-label">构成</div>
+        <div className="section-label">内容构成</div>
         <div className="breakdown">
           {composition.map((item) => (
             <div className="brow" key={item.label}>
@@ -89,40 +59,33 @@ function Overview({ frame }: { frame: MockFrame }) {
       <div className="matchbox">
         <div className="match-title">
           <span>自动匹配</span>
-          <span className="ok">已生效</span>
-        </div>
-        <div className="match-row">
-          <span>命中 drop 规则</span>
-          <span>{frame.matchCount} 条</span>
-        </div>
-        <div className="match-row">
-          <span>工具配对校验</span>
-          <span className={frame.validationOk ? 'ok' : undefined}>
-            {frame.validationOk ? '通过' : '待检查'}
-          </span>
+          <span>{frame.matchCount > 0 ? `移除 ${frame.matchCount} 条` : '没有命中'}</span>
         </div>
         <div className="match-row">
           <span>作用范围</span>
-          <span>仅 messages</span>
+          <span>只处理消息</span>
+        </div>
+        <div className="match-row">
+          <span>系统提示与工具</span>
+          <span>始终保留</span>
         </div>
       </div>
 
       <div className="matchbox">
         <div className="match-title">
-          <span>结构校验</span>
+          <span>结构检查</span>
           <span className={frame.validationOk ? 'ok' : 'error'}>
             {frame.validationOk ? '通过' : `${frame.validationIssues.length} 个问题`}
           </span>
         </div>
         {frame.validationOk ? (
           <div className="match-row">
-            <span>工具配对与角色交替</span>
+            <span>角色顺序与工具配对</span>
             <span>正常</span>
           </div>
         ) : (
           frame.validationIssues.map((issue, index) => (
             <div className="issue-row" key={`${issue.code}-${issue.messageId ?? 'none'}-${index}`}>
-              <span className="issue-code">{issue.code}</span>
               <span>{issue.message}</span>
             </div>
           ))
@@ -131,19 +94,19 @@ function Overview({ frame }: { frame: MockFrame }) {
 
       <div className="matchbox">
         <div className="match-title">
-          <span>精确用量</span>
-          <span>API</span>
+          <span>接口用量</span>
+          <span>模型返回</span>
         </div>
         <div className="match-row">
-          <span>input_tokens</span>
+          <span>输入</span>
           <span>{formatNumber(frame.usage.input)}</span>
         </div>
         <div className="match-row">
-          <span>cache_read</span>
+          <span>缓存读取</span>
           <span>{formatNumber(frame.usage.cacheRead)}</span>
         </div>
         <div className="match-row">
-          <span>cache_creation</span>
+          <span>缓存写入</span>
           <span>{formatNumber(frame.usage.cacheCreation)}</span>
         </div>
       </div>
@@ -163,7 +126,7 @@ function SystemPanel({ blocks }: { blocks: MockSystemBlock[] }) {
           <p className="inspector-text">{block.text}</p>
         </div>
       ))}
-      <div className="inspector-note">系统恒保留，不参与丢弃。</div>
+      <div className="inspector-note">系统提示会始终保留，不会被移除。</div>
     </div>
   )
 }
@@ -181,7 +144,7 @@ function ToolsPanel({ tools }: { tools: MockToolDef[] }) {
           <pre className="code inspector-code">{tool.schema}</pre>
         </div>
       ))}
-      <div className="inspector-note">工具定义恒保留；移除工具会导致对应调用无法解析。</div>
+      <div className="inspector-note">工具定义始终保留；移除后，模型就没有办法调用这个工具了。</div>
     </div>
   )
 }
@@ -208,8 +171,8 @@ export default function Inspector({ frame }: InspectorProps) {
   }
 
   return (
-    <aside className="inspector" aria-label="上下文检查器">
-      <div className="tabs" role="tablist" aria-label="检查器视图">
+    <aside className="inspector" aria-label="上下文详情">
+      <div className="tabs" role="tablist" aria-label="详情分类">
         {tabs.map((item, index) => (
           <button
             key={item.key}

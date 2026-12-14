@@ -73,18 +73,18 @@ export const sessions: MockSession[] = [
   {
     id: 'session-compaction',
     title: '上下文压缩分析',
-    meta: '4 帧 · 更新于 14:32',
+    meta: '4 次请求 · 更新于 14:32',
     active: true,
     frames: [
-      { id: 'frame-12', label: '#12 · 14:32', tokens: 18432, active: true },
-      { id: 'frame-11', label: '#11 · 14:28', tokens: 16907 },
-      { id: 'frame-10', label: '#10 · 14:21', tokens: 15220 }
+      { id: 'frame-12', label: '第 12 次 · 14:32', tokens: 18432, active: true },
+      { id: 'frame-11', label: '第 11 次 · 14:28', tokens: 16907 },
+      { id: 'frame-10', label: '第 10 次 · 14:21', tokens: 15220 }
     ]
   },
   {
     id: 'session-proxy',
     title: 'Claude Code · 代理捕获',
-    meta: '手动合并 · 3 帧'
+    meta: '手动合并 · 3 次请求'
   },
   {
     id: 'session-unmerged',

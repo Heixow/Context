@@ -43,7 +43,7 @@ export default function Composer({
       setLocalError(outcome.message)
       return
     }
-    setLocalError('当前为 mock 模式，发送已禁用。')
+    setLocalError('当前是演示模式，不能发送消息。')
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -76,7 +76,7 @@ export default function Composer({
       {pending && (
         <div className="preview-panel" role="dialog" aria-label="发送前确认">
           <div className="preview-head">
-            <span>发送前确认 · 将丢弃 {pending.preview.dropCandidates.length} 条</span>
+            <span>发送前确认：将移除 {pending.preview.dropCandidates.length} 条消息</span>
             <button type="button" className="preview-close" onClick={() => setPending(null)}>
               取消
             </button>
@@ -84,17 +84,17 @@ export default function Composer({
           <ul className="preview-list">
             {droppedMessages.map((message) => (
               <li key={message.id}>
-                <span className="preview-role">{message.role.toUpperCase()}</span>
-                <span>{message.preview || '（无文本预览）'}</span>
+                <span className="preview-role">{message.role === 'user' ? '用户' : '助手'}</span>
+                <span>{message.preview || '（没有文字内容）'}</span>
               </li>
             ))}
-            {droppedMessages.length === 0 && <li>没有命中丢弃规则的消息。</li>}
+            {droppedMessages.length === 0 && <li>没有需要移除的消息。</li>}
           </ul>
           {pending.preview.issues.length > 0 && (
             <div className="preview-issues" role="alert">
               {pending.preview.issues.map((issue, index) => (
                 <span key={`${issue.code}-${issue.messageId ?? 'none'}-${index}`}>
-                  {issue.code} · {issue.message}
+                  {issue.message}
                 </span>
               ))}
             </div>
@@ -109,7 +109,11 @@ export default function Composer({
               onClick={handleConfirm}
               disabled={sending || pending.preview.issues.length > 0}
             >
-              {sending ? '发送中' : pending.preview.issues.length > 0 ? '需先修复校验' : '确认发送'}
+              {sending
+                ? '发送中'
+                : pending.preview.issues.length > 0
+                  ? '请先处理检查问题'
+                  : '确认发送'}
             </button>
           </div>
         </div>
@@ -120,17 +124,13 @@ export default function Composer({
           className="composer-input"
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder={
-            isMock
-              ? 'mock 模式：发送已禁用（使用 ?mock=1 查看界面）'
-              : '输入消息，发送前将按当前策略匹配已标注内容'
-          }
+          placeholder={isMock ? '演示模式：不能发送消息' : '输入消息，发送前会按你的标记移除内容'}
           disabled={isMock || sending}
           aria-label="输入消息"
         />
         <button className="send" type="submit" disabled={isMock || sending || !text.trim()}>
           {sending ? '发送中' : streaming ? '接收中' : '发送'}
-        </button>
+        </button>{' '}
       </form>
     </div>
   )

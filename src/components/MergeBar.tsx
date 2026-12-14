@@ -24,11 +24,11 @@ export default function MergeBar({
 
   const confirm = async () => {
     if (!target) {
-      setError('请选择目标会话。')
+      setError('请先选择要移动到的对话。')
       return
     }
     if (selectedCount === 0) {
-      setError('请先选择要合并的帧。')
+      setError('请先勾选要合并的请求。')
       return
     }
     setBusy(true)
@@ -39,15 +39,15 @@ export default function MergeBar({
   }
 
   return (
-    <div className="merge-bar" role="region" aria-label="合并帧">
-      <span className="merge-label">合并模式 · 已选 {selectedCount} 帧</span>
+    <div className="merge-bar" role="region" aria-label="合并请求">
+      <span className="merge-label">合并请求 · 已选择 {selectedCount} 个</span>
       <select
         className="merge-select"
         value={target}
         onChange={(event) => setTarget(event.target.value)}
-        aria-label="目标会话"
+        aria-label="移动到哪个对话"
       >
-        {targets.length === 0 && <option value="">没有其他会话</option>}
+        {targets.length === 0 && <option value="">没有其他对话</option>}
         {targets.map((session) => (
           <option key={session.id} value={session.id}>
             {session.title}

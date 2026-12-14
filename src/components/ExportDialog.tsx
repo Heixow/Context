@@ -67,7 +67,7 @@ export default function ExportDialog({ sessionTitle, onExport, onClose }: Export
       setError(outcome.message)
       return
     }
-    setMessage('当前为 mock 模式，未执行导出。')
+    setMessage('演示模式下不能导出。')
   }
 
   return (
@@ -77,7 +77,7 @@ export default function ExportDialog({ sessionTitle, onExport, onClose }: Export
         className="dialog"
         role="dialog"
         aria-modal="true"
-        aria-label="导出会话"
+        aria-label="导出对话"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="dialog-head">
@@ -93,8 +93,8 @@ export default function ExportDialog({ sessionTitle, onExport, onClose }: Export
             onClick={() => void run('markdown')}
             disabled={busy !== null}
           >
-            <span className="export-title">Markdown 快照</span>
-            <span className="export-desc">人类可读的上下文与 keep/drop 标注</span>
+            <span className="export-title">Markdown 文档</span>
+            <span className="export-desc">方便阅读和分享的对话记录，包含哪些内容被移除</span>
             {busy === 'markdown' && <span className="export-busy">导出中…</span>}
           </button>
           <button
@@ -104,7 +104,7 @@ export default function ExportDialog({ sessionTitle, onExport, onClose }: Export
             disabled={busy !== null}
           >
             <span className="export-title">seed.json</span>
-            <span className="export-desc">可直接重放的完整请求体</span>
+            <span className="export-desc">完整的请求内容，可以用来复现这一次请求</span>
             {busy === 'seed' && <span className="export-busy">导出中…</span>}
           </button>
         </div>

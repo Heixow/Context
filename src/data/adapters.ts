@@ -155,12 +155,12 @@ export function sessionsToView(
     id: session.id,
     title: session.title,
     active: session.id === selectedSessionId,
-    meta: `${session.frameCount} 帧 · 更新于 ${toTime(session.updatedAt).slice(0, 5)}`,
+    meta: `${session.frameCount} 次请求 · 更新于 ${toTime(session.updatedAt).slice(0, 5)}`,
     frames:
       session.id === selectedSessionId
         ? frames.map((frame, index) => ({
             id: frame.id,
-            label: `#${index + 1} · ${toTime(frame.createdAt).slice(0, 5)}`,
+            label: `第 ${index + 1} 次 · ${toTime(frame.createdAt).slice(0, 5)}`,
             tokens: frame.promptTokens,
             active: frame.id === selectedFrameId
           }))
