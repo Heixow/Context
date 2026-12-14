@@ -4,6 +4,11 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   main: {
+    resolve: {
+      alias: {
+        '@shared': resolve(__dirname, 'shared')
+      }
+    },
     build: {
       rollupOptions: {
         input: { index: resolve(__dirname, 'electron/main.ts') }
@@ -11,6 +16,11 @@ export default defineConfig({
     }
   },
   preload: {
+    resolve: {
+      alias: {
+        '@shared': resolve(__dirname, 'shared')
+      }
+    },
     build: {
       rollupOptions: {
         input: { index: resolve(__dirname, 'electron/preload.ts') }
@@ -21,7 +31,8 @@ export default defineConfig({
     root: resolve(__dirname, 'src'),
     resolve: {
       alias: {
-        '@': resolve(__dirname, 'src')
+        '@': resolve(__dirname, 'src'),
+        '@shared': resolve(__dirname, 'shared')
       }
     },
     build: {

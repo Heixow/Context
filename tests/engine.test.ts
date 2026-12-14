@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { Annotation } from '../shared/types'
-import { makeMessage, stubEngine, text } from './helpers'
+import { makeMessage, engine, text } from './helpers'
 
 function conversation() {
   const user = makeMessage('user', [text('帮我查一下')])
@@ -16,7 +16,7 @@ function conversation() {
   return { user, call, result, final, messages: [user, call, result, final] }
 }
 
-describe('engine stub', () => {
+describe('engine', () => {
   it('fingerprints role + content and ignores message metadata', () => {
     const a = makeMessage('user', [text('same')], 'msg_a')
     const b = makeMessage('user', [text('same')], 'msg_b')
@@ -28,9 +28,9 @@ describe('engine stub', () => {
   })
 
   it('estimates tokens for ascii and wide characters', () => {
-    expect(stubEngine.estimateTokens('abcd')).toBe(1)
-    expect(stubEngine.estimateTokens('你好')).toBe(2)
-    expect(stubEngine.estimateTokens('')).toBe(0)
+    expect(engine.estimateTokens('abcd')).toBe(1)
+    expect(engine.estimateTokens('你好')).toBe(2)
+    expect(engine.estimateTokens('')).toBe(0)
   })
 
   it('merges annotations with later decisions winning', () => {
@@ -42,27 +42,27 @@ describe('engine stub', () => {
       preview: 'x',
       updatedAt: '2026-01-01T00:00:00.000Z'
     })
-    expect(stubEngine.mergeSelection({ fp: annotation('drop') }).fp).toBe('drop')
-    expect(stubEngine.mergeSelection({ fp: annotation('keep') }).fp).toBe('keep')
-    expect(stubEngine.mergeSelection({})).toEqual({})
+    expect(engine.mergeSelection({ fp: annotation('drop') }).fp).toBe('drop')
+    expect(engine.mergeSelection({ fp: annotation('keep') }).fp).toBe('keep')
+    expect(engine.mergeSelection({})).toEqual({})
   })
 
   it('drops matching messages and cascades tool pairing', () => {
     const { user, call, result, final, messages } = conversation()
 
-    const dropResult = stubEngine.applyMatches(messages, { [result.fingerprint]: 'drop' })
+    const dropResult = engine.applyMatches(messages, { [result.fingerprint]: 'drop' })
     expect(dropResult.messages.map((message) => message.id)).toEqual([user.id, final.id])
     expect(dropResult.removed).toContain(result.fingerprint)
     expect(dropResult.cascadedIds).toContain(call.id)
 
-    const dropCall = stubEngine.applyMatches(messages, { [call.fingerprint]: 'drop' })
+    const dropCall = engine.applyMatches(messages, { [call.fingerprint]: 'drop' })
     expect(dropCall.messages.map((message) => message.id)).toEqual([user.id, final.id])
     expect(dropCall.cascadedIds).toContain(result.id)
   })
 
   it('validates a well-formed tool conversation', () => {
     const { messages } = conversation()
-    expect(stubEngine.validate(messages)).toEqual({ ok: true, issues: [] })
+    expect(engine.validate(messages)).toEqual({ ok: true, issues: [] })
   })
 
   it('reports orphan tool results and duplicate call ids', () => {
@@ -70,7 +70,7 @@ describe('engine stub', () => {
     const orphan = makeMessage('tool', [
       { type: 'tool_result', toolCallId: 'missing', content: 'x' }
     ])
-    const orphanResult = stubEngine.validate([user, orphan])
+    const orphanResult = engine.validate([user, orphan])
     expect(orphanResult.ok).toBe(false)
     expect(orphanResult.issues.map((issue) => issue.code)).toContain('tool_result_orphan')
 
@@ -78,7 +78,7 @@ describe('engine stub', () => {
       { type: 'tool_call', id: 'dup', name: 'a', arguments: '{}' },
       { type: 'tool_call', id: 'dup', name: 'b', arguments: '{}' }
     ])
-    const duplicateResult = stubEngine.validate([user, duplicate])
+    const duplicateResult = engine.validate([user, duplicate])
     expect(duplicateResult.issues.map((issue) => issue.code)).toContain('tool_call_duplicate_id')
   })
 
@@ -87,13 +87,13 @@ describe('engine stub', () => {
     const second = makeMessage('user', [text('hello')])
     const third = makeMessage('user', [text('again')])
 
-    const issues = stubEngine.validate([first, second, third]).issues.map((issue) => issue.code)
+    const issues = engine.validate([first, second, third]).issues.map((issue) => issue.code)
     expect(issues).toContain('role_alternation')
   })
 
   it('builds a replayable seed without routing metadata', () => {
     const { messages } = conversation()
-    const seed = stubEngine.buildSeed({
+    const seed = engine.buildSeed({
       model: 'test-model',
       system: 'be nice',
       messages,

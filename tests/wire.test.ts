@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { buildRequestBody, parseChatRequestBody, toWireMessages } from '../electron/services/wire'
-import { makeMessage, stubEngine, text } from './helpers'
+import { makeMessage, engine, text } from './helpers'
 
 const deps = {
-  engine: stubEngine,
+  engine: engine,
   now: () => new Date('2026-01-01T00:00:00.000Z'),
   newId: () => `msg_${Math.random().toString(16).slice(2)}`
 }

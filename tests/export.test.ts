@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { buildSessionExport } from '../electron/services/export'
 import { SessionStore } from '../electron/services/session-store'
-import { makeFrame, makeMessage, stubEngine, text } from './helpers'
+import { makeFrame, makeMessage, engine, text } from './helpers'
 
 describe('buildSessionExport', () => {
   let dir: string
@@ -41,13 +41,7 @@ describe('buildSessionExport', () => {
       decision: 'drop'
     })
 
-    const payload = await buildSessionExport(
-      store,
-      stubEngine,
-      session.id,
-      'seed',
-      () => new Date()
-    )
+    const payload = await buildSessionExport(store, engine, session.id, 'seed', () => new Date())
     const body = JSON.parse(payload.content) as {
       messages: { role: string }[]
       temperature: number
@@ -73,7 +67,7 @@ describe('buildSessionExport', () => {
 
     const payload = await buildSessionExport(
       store,
-      stubEngine,
+      engine,
       session.id,
       'markdown',
       () => new Date()
@@ -94,14 +88,14 @@ describe('buildSessionExport', () => {
     )
 
     await expect(
-      buildSessionExport(store, stubEngine, session.id, 'seed', () => new Date())
+      buildSessionExport(store, engine, session.id, 'seed', () => new Date())
     ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' })
   })
 
   it('reports an empty session instead of exporting nothing', async () => {
     const session = await store.createSession()
     await expect(
-      buildSessionExport(store, stubEngine, session.id, 'seed', () => new Date())
+      buildSessionExport(store, engine, session.id, 'seed', () => new Date())
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
 })

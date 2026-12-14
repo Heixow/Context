@@ -2,7 +2,7 @@
 import { createServer, type Server } from 'node:http'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { ProxyService, buildTargetUrl, type ProxyCapturePayload } from '../electron/services/proxy'
-import { stubEngine } from './helpers'
+import { engine } from './helpers'
 
 async function listen(server: Server): Promise<number> {
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
@@ -57,7 +57,7 @@ describe('ProxyService', () => {
     upstreamPort = await listen(upstream)
 
     proxy = new ProxyService({
-      engine: stubEngine,
+      engine: engine,
       onCapture: async (payload) => {
         if (captureError) throw new Error('capture failed')
         captured.push(payload)

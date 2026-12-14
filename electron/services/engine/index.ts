@@ -1,14 +1,13 @@
 import type { Engine } from '../../../shared/engine'
-import { createStubEngine } from './stub'
+import { createSharedEngine } from '@shared/lib'
 
-let active: Engine = createStubEngine()
+let active: Engine = createSharedEngine()
 
 /**
  * 引擎注入点。
  *
- * C 线交付 `shared/lib` 后，只需要在 main 启动时调用：
- *   setEngine(createSharedEngine())
- * 或把默认值换成 C 的实现，B 的其它代码不用改。
+ * C 线的 `shared/lib` 已就绪，默认即使用 `createSharedEngine()`；
+ * 测试或特殊场景仍可通过 `setEngine` 替换实现。
  */
 export function setEngine(engine: Engine): void {
   active = engine

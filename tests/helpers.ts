@@ -5,10 +5,10 @@ import type {
   MessageRole,
   TokenUsage
 } from '../shared/types'
-import { createStubEngine } from '../electron/services/engine/stub'
+import { createSharedEngine } from '../shared/lib'
 import { createMessage } from '../electron/services/messages'
 
-export const stubEngine = createStubEngine()
+export const engine = createSharedEngine()
 
 let counter = 0
 
@@ -19,7 +19,7 @@ export function makeMessage(
 ): CapturedMessage {
   return createMessage(
     {
-      engine: stubEngine,
+      engine,
       now: () => new Date('2026-01-01T00:00:00.000Z'),
       newId: () => id
     },

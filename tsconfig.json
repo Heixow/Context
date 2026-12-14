@@ -12,7 +12,8 @@
     "isolatedModules": true,
     "types": ["node", "vite/client"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@shared/*": ["./shared/*"]
     }
   },
   "include": ["electron", "shared", "src", "tests", "electron.vite.config.ts", "vitest.config.mts"]

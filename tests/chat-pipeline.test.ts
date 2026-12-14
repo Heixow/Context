@@ -9,7 +9,7 @@ import { DEFAULT_CONFIG } from '../electron/services/config'
 import type { ChatClient, UpstreamHandlers, UpstreamResult } from '../electron/services/upstream'
 import type { ChatRequest } from '../electron/services/upstream'
 import { SessionStore } from '../electron/services/session-store'
-import { makeFrame, makeMessage, stubEngine, text } from './helpers'
+import { makeFrame, makeMessage, engine, text } from './helpers'
 
 type Behavior = (
   request: ChatRequest,
@@ -75,7 +75,7 @@ describe('ChatPipeline', () => {
 
     pipeline = new ChatPipeline({
       store,
-      engine: stubEngine,
+      engine: engine,
       config: async () => config,
       apiKey: async () => 'sk-test',
       emit: (event) => events.push(event),
@@ -258,7 +258,7 @@ describe('ChatPipeline', () => {
     )
     pipeline = new ChatPipeline({
       store,
-      engine: stubEngine,
+      engine: engine,
       config: async () => config,
       apiKey: async () => 'sk-test',
       emit: (event) => events.push(event),

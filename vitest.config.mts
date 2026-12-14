@@ -4,12 +4,13 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   resolve: {
     alias: {
-      '@': resolve(process.cwd(), 'src')
+      '@': resolve(process.cwd(), 'src'),
+      '@shared': resolve(process.cwd(), 'shared')
     }
   },
   test: {
     environment: 'jsdom',
-    include: ['tests/**/*.test.{ts,tsx}', 'src/**/*.test.{ts,tsx}'],
+    include: ['tests/**/*.test.{ts,tsx}', 'src/**/*.test.{ts,tsx}', 'shared/**/*.test.{ts,tsx}'],
     passWithNoTests: true
   }
 })
