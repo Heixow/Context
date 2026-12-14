@@ -1,7 +1,7 @@
 # Agent Context Visualizer — 需求基线
 
 桌面端对话级 Agent：看清模型真实收到的上下文，由人主观决定保留什么，并让这些决定在后续对话中自动匹配生效。
-状态：设计阶段。本文只定义需求与不变量，不规定实现方式。
+状态：实现中。本文定义需求与不变量；B 线（采集/接入）、C 线（核心引擎）已落地，A 线（可视化）仍为 mock。
 
 ## 1. 定位
 
@@ -79,3 +79,64 @@
 | P1 | 代理模式：外部捕获、手动合并会话、双数据源浏览 |
 | P2 | 可解释的规则匹配（按工具/位置），再考虑语义相似匹配 |
 | P3 | 实时干预：请求发出前按用户规则改写上下文 |
+
+## 7. 项目结构与实现状态
+
+三条线并行开发（分工见 [docs/team-division.md](docs/team-division.md)），当前状态：
+
+| 线 | 目录 | 职责 | 状态 |
+|---|---|---|---|
+| A 可视化与交互 | `src/**` | React 渲染层，只经 `window.api` 取数 | mock 界面，未接真实数据 |
+| B 采集与模型接入 | `electron/**` | 对话管线 / 代理 / 存储 / IPC / 密钥 | 已落地 |
+| C 核心上下文引擎 | `shared/lib/**`（别名 `@shared`） | 纯函数：指纹 / 匹配 / 校验 / 导出 / 解析 / 归并 | 已落地 |
+
+共享契约：`shared/types.ts`（领域模型）、`shared/engine.ts`（引擎接口）、`shared/ipc.ts`（通道与 `window.api`）。
+
+已落地：
+
+- 对话管线：组装 → 有效选择 → 配对校验 → 流式调用 → 落盘 → 续接
+- 反向代理：127.0.0.1 回环透传、请求侧捕获、usage 嗅探、fail-open
+- 引擎纯函数与单测（`shared/lib/*.test.ts`）
+- IPC 处理器与 `window.api` 类型
+
+尚未落地：
+
+- A 线接 `window.api`（设置页 / 会话列表 / 时间线 / keep-drop / suggest 确认 / 导出入口）
+- 代理响应侧捕获（assistant 消息、工具调用增量）
+- 手动合并 UI、双数据源浏览（本地 transcript 兜底）
+- 真实模型与打包的端到端冒烟
+
+## 8. 运行与开发（启动引导）
+
+### 环境要求
+
+- Node.js 24（CI 使用版本）或更新的 LTS
+- npm；首次安装会经 postinstall 下载 Electron 二进制（.npmrc 已配置 npmmirror 镜像）
+
+### 安装与启动
+
+```bash
+npm install     # 安装依赖，含 Electron 二进制
+npm run dev     # 开发模式：启动 Electron 应用
+```
+
+> 当前渲染层（A 线）仍是 mock，`npm run dev` 会启动窗口并展示静态三栏界面；真正的对话 / 代理交互需等 A 线接入 `window.api`。后端链路可用 `npm test` 验证。
+
+### 常用命令
+
+| 命令 | 作用 |
+|---|---|
+| `npm run dev` | 启动开发版 Electron 应用 |
+| `npm run build` | 构建 main / preload / renderer |
+| `npm run preview` | 预览构建产物 |
+| `npm test` | 运行 Vitest（含 `shared/lib` 单测） |
+| `npm run typecheck` | TypeScript 类型检查 |
+| `npm run lint` | ESLint 检查 |
+| `npm run format:check` | Prettier 格式校验 |
+| `npm run build:win` | 打包 Windows 安装包（需额外下载 Electron 二进制与 NSIS） |
+
+### 运行配置
+
+- 数据目录默认 `app.getPath('userData')`，可用环境变量 `ACV_DATA_DIR` 覆盖。
+- 对话模式：通过 `config:*` IPC 写入 OpenAI 兼容 Base URL / Model / API Key；密钥经 `safeStorage` 加密落盘，不写明文。
+- 代理模式：开启后把外部客户端指向 `http://127.0.0.1:<port>`；代理只监听回环地址。
