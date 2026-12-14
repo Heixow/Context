@@ -11,6 +11,7 @@ import type {
 } from '@shared/types'
 import { frameToView, sessionsToView } from '@/data/adapters'
 import {
+  emptyFrame,
   mockFrame,
   sessions as mockSessions,
   type MockFrame,
@@ -18,7 +19,7 @@ import {
 } from '@/mocks/frame'
 import { makeStressFrame } from '@/mocks/stress'
 
-export type ContextStatus = 'loading' | 'ready' | 'empty' | 'error'
+export type ContextStatus = 'loading' | 'ready' | 'empty' | 'no-frames' | 'error'
 export type MatchingPolicy = 'auto' | 'suggest'
 
 export type SendOutcome =
@@ -115,6 +116,8 @@ export function useContextData(): ContextData {
 
   const sessionRef = useRef<string | null>(null)
   const frameRef = useRef<string | null>(null)
+  const loadTokenRef = useRef(0)
+  const activeRequestRef = useRef<string | null>(null)
   const streamBufferRef = useRef('')
   const streamTimerRef = useRef<number | null>(null)
 
@@ -148,11 +151,14 @@ export function useContextData(): ContextData {
   }, [])
 
   const openFrame = useCallback(
-    async (sessionId: string, frameId: string) => {
+    async (sessionId: string, frameId: string, token?: number) => {
+      const requestToken = token ?? ++loadTokenRef.current
       try {
         const frameResult = await window.api.frames.get(sessionId, frameId)
+        if (requestToken !== loadTokenRef.current) return
         if (!frameResult.ok) throw new Error(frameResult.error.message)
         const selectionResult = await window.api.selection.read(sessionId)
+        if (requestToken !== loadTokenRef.current) return
         if (!selectionResult.ok) throw new Error(selectionResult.error.message)
         setSelectedFrameId(frameId)
         frameRef.current = frameId
@@ -160,6 +166,7 @@ export function useContextData(): ContextData {
         setSelection(selectionResult.data)
         setStatus('ready')
       } catch (cause) {
+        if (requestToken !== loadTokenRef.current) return
         fail(cause)
       }
     },
@@ -168,6 +175,7 @@ export function useContextData(): ContextData {
 
   const openSession = useCallback(
     async (sessionId: string, preferredFrameId?: string) => {
+      const token = ++loadTokenRef.current
       setSelectedSessionId(sessionId)
       sessionRef.current = sessionId
       setFrames([])
@@ -177,16 +185,18 @@ export function useContextData(): ContextData {
       frameRef.current = null
       try {
         const framesResult = await window.api.frames.list(sessionId)
+        if (token !== loadTokenRef.current) return
         if (!framesResult.ok) throw new Error(framesResult.error.message)
         setFrames(framesResult.data)
         const next =
           framesResult.data.find((frame) => frame.id === preferredFrameId) ?? framesResult.data[0]
         if (next) {
-          await openFrame(sessionId, next.id)
+          await openFrame(sessionId, next.id, token)
         } else {
-          setStatus('ready')
+          setStatus('no-frames')
         }
       } catch (cause) {
+        if (token !== loadTokenRef.current) return
         fail(cause)
       }
     },
@@ -195,10 +205,12 @@ export function useContextData(): ContextData {
 
   const loadSessions = useCallback(async () => {
     if (forceMock) return
+    const token = ++loadTokenRef.current
     setError(undefined)
     setStatus('loading')
     try {
       const result = await window.api.sessions.list()
+      if (token !== loadTokenRef.current) return
       if (!result.ok) throw new Error(result.error.message)
       setSessions(result.data)
       if (result.data.length === 0) {
@@ -216,6 +228,7 @@ export function useContextData(): ContextData {
         result.data.find((session) => session.id === sessionRef.current) ?? result.data[0]
       await openSession(current.id)
     } catch (cause) {
+      if (token !== loadTokenRef.current) return
       fail(cause)
     }
   }, [fail, forceMock, openSession])
@@ -315,6 +328,7 @@ export function useContextData(): ContextData {
         }
         sessionRef.current = result.data.sessionId
         setSelectedSessionId(result.data.sessionId)
+        activeRequestRef.current = result.data.requestId
         return { status: 'started' }
       } catch (cause) {
         return { status: 'error', message: toMessage(cause) }
@@ -400,6 +414,7 @@ export function useContextData(): ContextData {
     if (forceMock) return
     return window.api.events.on((event) => {
       if (event.type === 'chat:delta') {
+        if (activeRequestRef.current && event.requestId !== activeRequestRef.current) return
         streamBufferRef.current += event.delta
         if (streamTimerRef.current === null) {
           streamTimerRef.current = window.setTimeout(flushStream, 80)
@@ -407,11 +422,15 @@ export function useContextData(): ContextData {
         return
       }
       if (event.type === 'chat:done') {
+        if (activeRequestRef.current && event.requestId !== activeRequestRef.current) return
+        activeRequestRef.current = null
         clearStream()
         void openSession(event.sessionId, event.frameId)
         return
       }
       if (event.type === 'chat:error') {
+        if (activeRequestRef.current && event.requestId !== activeRequestRef.current) return
+        activeRequestRef.current = null
         clearStream()
         setChatError(event.error.message)
         return
@@ -422,6 +441,11 @@ export function useContextData(): ContextData {
             event.sessionId,
             event.sessionId === sessionRef.current ? (frameRef.current ?? undefined) : undefined
           )
+        } else {
+          void (async () => {
+            const result = await window.api.sessions.list()
+            if (result.ok) setSessions(result.data)
+          })()
         }
       }
     })
@@ -450,9 +474,9 @@ export function useContextData(): ContextData {
 
   const displayFrame = useMemo(() => {
     if (forceMock) return mockDisplayFrame
-    if (!rawFrame) return mockFrame
     const sessionTitle =
-      sessions.find((session) => session.id === selectedSessionId)?.title ?? '未命名会话'
+      sessions.find((session) => session.id === selectedSessionId)?.title ?? '加载中'
+    if (!rawFrame) return emptyFrame(sessionTitle)
     const effective = mergeSelection(selection?.annotations ?? {})
     const match = applyMatches(rawFrame.messages, effective)
     const validation = validate(match.messages)

@@ -3,6 +3,7 @@ export type Theme = 'light' | 'dark'
 interface TitlebarProps {
   theme: Theme
   policy: 'auto' | 'suggest'
+  model: string
   onToggleTheme: () => void
   onChangePolicy: (policy: 'auto' | 'suggest') => void
   onOpenKit: () => void
@@ -13,6 +14,7 @@ interface TitlebarProps {
 export default function Titlebar({
   theme,
   policy,
+  model,
   onToggleTheme,
   onChangePolicy,
   onOpenKit,
@@ -29,7 +31,7 @@ export default function Titlebar({
         当前帧 <span aria-hidden="true">›</span> <b>{frameLabel ?? '—'}</b>
       </div>
       <div className="actions">
-        <span className="chip">Anthropic · claude-sonnet-5</span>
+        <span className="chip">MODEL · {model}</span>
         <div className="seg" role="group" aria-label="自动匹配策略">
           <button
             type="button"

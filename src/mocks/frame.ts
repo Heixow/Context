@@ -135,6 +135,28 @@ export const mockTools: MockToolDef[] = [
   }
 ]
 
+export function emptyFrame(title = '加载中'): MockFrame {
+  return {
+    id: '—',
+    title,
+    time: '--:--:--',
+    model: '—',
+    stream: false,
+    toolCalls: 0,
+    tokens: 0,
+    keptTokens: 0,
+    droppedTokens: 0,
+    matchCount: 0,
+    validationOk: true,
+    validationIssues: [],
+    usage: { input: 0, cacheRead: 0, cacheCreation: 0 },
+    composition: { system: 0, tools: 0, messages: 0 },
+    system: [],
+    tools: [],
+    messages: []
+  }
+}
+
 export const mockFrame: MockFrame = {
   id: 'frame-12',
   title: '上下文压缩分析',

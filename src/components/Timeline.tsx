@@ -2,13 +2,19 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import MessageCard from '@/components/MessageCard'
 import type { MockMessage } from '@/mocks/frame'
+import { formatNumber } from '@/utils/format'
 
 interface TimelineProps {
   messages: MockMessage[]
+  reservedTokens?: number
   onToggleDecision?: (message: MockMessage) => void
 }
 
-export default function Timeline({ messages, onToggleDecision }: TimelineProps) {
+export default function Timeline({
+  messages,
+  reservedTokens = 0,
+  onToggleDecision
+}: TimelineProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(-1)
 
@@ -74,7 +80,7 @@ export default function Timeline({ messages, onToggleDecision }: TimelineProps) 
   return (
     <div className="timeline">
       <div className="sysbar">
-        <span>SYSTEM + TOOLS · 6,200 tokens · 恒保留</span>
+        <span>SYSTEM + TOOLS · {formatNumber(reservedTokens)} tokens · 恒保留</span>
         <span>{messages.length} 条消息 · J/K 浏览</span>
       </div>
       <div

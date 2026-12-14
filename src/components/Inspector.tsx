@@ -14,8 +14,9 @@ const tabs: Array<{ key: Tab; label: string }> = [
 ]
 
 function Overview({ frame }: { frame: MockFrame }) {
-  const ratio = frame.keptTokens / frame.tokens
+  const ratio = frame.tokens > 0 ? frame.keptTokens / frame.tokens : 0
   const offset = CIRCUMFERENCE * (1 - ratio)
+  const share = (value: number) => (frame.tokens > 0 ? (value / frame.tokens) * 100 : 0)
   const composition = [
     { label: 'SYSTEM', value: frame.composition.system },
     { label: 'TOOLS', value: frame.composition.tools },
@@ -77,7 +78,7 @@ function Overview({ frame }: { frame: MockFrame }) {
             <div className="brow" key={item.label}>
               <span>{item.label}</span>
               <div className="mini">
-                <span style={{ width: `${(item.value / frame.tokens) * 100}%` }} />
+                <span style={{ width: `${share(item.value)}%` }} />
               </div>
               <span className="num">{formatNumber(item.value)}</span>
             </div>

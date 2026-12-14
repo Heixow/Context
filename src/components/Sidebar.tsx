@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { MockSession } from '@/mocks/frame'
 import { formatNumber } from '@/utils/format'
 
@@ -20,6 +21,16 @@ export default function Sidebar({
   onToggleFrame,
   onToggleMerge
 }: SidebarProps) {
+  const [query, setQuery] = useState('')
+  const normalized = query.trim().toLowerCase()
+  const visibleSessions = normalized
+    ? sessions.filter(
+        (session) =>
+          session.title.toLowerCase().includes(normalized) ||
+          session.frames?.some((frame) => frame.label.toLowerCase().includes(normalized))
+      )
+    : sessions
+
   return (
     <aside className="sidebar" aria-label="会话列表">
       <div className="side-head">
@@ -29,50 +40,67 @@ export default function Sidebar({
         </button>
       </div>
 
-      <div className="search">搜索捕获、消息或工具</div>
+      <input
+        className="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="搜索会话、消息或工具"
+        aria-label="搜索"
+      />
 
-      {sessions.map((session) => (
-        <div key={session.id} className={session.active ? 'sess sess-on' : 'sess'}>
-          <button
-            type="button"
-            className="sess-main"
-            onClick={() => onSelectSession(session.id)}
-            disabled={mergeMode}
-          >
-            <div className="sess-title">{session.title}</div>
-            <div className="sess-meta">{session.meta}</div>
-          </button>
-          {session.frames && session.frames.length > 0 && (
-            <div className="frames">
-              {session.frames.map((frame) =>
-                mergeMode ? (
-                  <label key={frame.id} className="frame frame-select">
-                    <input
-                      type="checkbox"
-                      checked={selectedFrameIds.includes(frame.id)}
-                      onChange={() => onToggleFrame(frame.id)}
-                    />
-                    <span>{frame.label}</span>
-                    <span>{formatNumber(frame.tokens)}</span>
-                  </label>
-                ) : (
-                  <button
-                    key={frame.id}
-                    type="button"
-                    className={frame.active ? 'frame frame-on' : 'frame'}
-                    onClick={() => onSelectFrame(frame.id)}
-                  >
-                    <span>{frame.label}</span>
-                    <span>{formatNumber(frame.tokens)}</span>
-                  </button>
-                )
-              )}
-            </div>
-          )}
-        </div>
-      ))}
+      {visibleSessions.map((session) => {
+        const sessionMatches = session.title.toLowerCase().includes(normalized)
+        const frames =
+          normalized && !sessionMatches
+            ? session.frames?.filter((frame) => frame.label.toLowerCase().includes(normalized))
+            : session.frames
+
+        return (
+          <div key={session.id} className={session.active ? 'sess sess-on' : 'sess'}>
+            <button
+              type="button"
+              className="sess-main"
+              onClick={() => onSelectSession(session.id)}
+              disabled={mergeMode}
+            >
+              <div className="sess-title">{session.title}</div>
+              <div className="sess-meta">{session.meta}</div>
+            </button>
+            {frames && frames.length > 0 && (
+              <div className="frames">
+                {frames.map((frame) =>
+                  mergeMode ? (
+                    <label key={frame.id} className="frame frame-select">
+                      <input
+                        type="checkbox"
+                        checked={selectedFrameIds.includes(frame.id)}
+                        onChange={() => onToggleFrame(frame.id)}
+                      />
+                      <span>{frame.label}</span>
+                      <span>{formatNumber(frame.tokens)}</span>
+                    </label>
+                  ) : (
+                    <button
+                      key={frame.id}
+                      type="button"
+                      className={frame.active ? 'frame frame-on' : 'frame'}
+                      onClick={() => onSelectFrame(frame.id)}
+                    >
+                      <span>{frame.label}</span>
+                      <span>{formatNumber(frame.tokens)}</span>
+                    </button>
+                  )
+                )}
+              </div>
+            )}
+          </div>
+        )
+      })}
 
       {sessions.length === 0 && <div className="sess-meta">暂无会话</div>}
+      {sessions.length > 0 && visibleSessions.length === 0 && (
+        <div className="sess-meta">没有匹配结果</div>
+      )}
 
       <div className="side-foot">
         <span className="dot" aria-hidden="true" />

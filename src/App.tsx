@@ -82,6 +82,7 @@ export default function App() {
           <Titlebar
             theme={theme}
             policy={data.policy}
+            model={data.frame.model}
             onToggleTheme={toggleTheme}
             onChangePolicy={data.setPolicy}
             onOpenKit={() => navigate('?view=kit')}
@@ -123,6 +124,13 @@ export default function App() {
                     onAction={data.isMock ? () => navigate('?view=kit') : data.createSession}
                   />
                 </div>
+              ) : status === 'no-frames' ? (
+                <div className="state-wrap">
+                  <EmptyState
+                    title="该会话还没有帧"
+                    description="发送一条消息，或把客户端指向本地代理以生成第一帧。"
+                  />
+                </div>
               ) : status === 'error' ? (
                 <div className="state-wrap">
                   <ErrorState
@@ -133,7 +141,11 @@ export default function App() {
                   />
                 </div>
               ) : (
-                <Timeline messages={messages} onToggleDecision={handleToggleDecision} />
+                <Timeline
+                  messages={messages}
+                  reservedTokens={data.frame.composition.system + data.frame.composition.tools}
+                  onToggleDecision={handleToggleDecision}
+                />
               )}
               <Composer
                 isMock={data.isMock}
@@ -148,7 +160,7 @@ export default function App() {
             </main>
             <Inspector frame={data.frame} />
           </div>
-          <StatusBar frame={data.frame} isMock={data.isMock} />
+          <StatusBar frame={data.frame} policy={data.policy} isMock={data.isMock} />
           {exportOpen && (
             <ExportDialog
               sessionTitle={data.frame.title}
