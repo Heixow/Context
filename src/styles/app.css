@@ -1652,3 +1652,90 @@ pre.code {
 .state-wrap > .skeleton-stack {
   max-width: none;
 }
+
+/* Settings dialog */
+
+.dialog-wide {
+  width: min(640px, 100%);
+}
+
+.settings-body {
+  gap: 16px;
+  max-height: min(72vh, 720px);
+  overflow-y: auto;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+
+.settings-group h3 {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.settings-field > span {
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+
+.settings-field input,
+.settings-key {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: var(--text-sm);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.settings-field input::placeholder,
+.settings-key::placeholder {
+  color: var(--muted);
+}
+
+.settings-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.settings-key {
+  flex: 1;
+}
+
+.settings-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.settings-hint {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}

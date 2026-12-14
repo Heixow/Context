@@ -9,6 +9,7 @@ import type {
   SelectionFile,
   SelectionSetInput
 } from '../../shared/types'
+import { mergeAnnotations } from '@shared/lib'
 import { AppError } from './errors'
 import { isSafeId, newId } from './ids'
 import { JsonFileStore, Mutex } from './json-store'
@@ -282,6 +283,7 @@ export class SessionStore {
       const sourceIndex = await this.readIndex(sourceSessionId)
       const targetIndex = await this.readIndex(targetSessionId)
       const moving = new Set(frameIds)
+      const movingFingerprints = new Set<string>()
 
       for (const frameId of frameIds) {
         const frame = await this.files.readJson<CapturedFrame | null>(
@@ -294,12 +296,30 @@ export class SessionStore {
         await this.files.writeJson(this.framePath(targetSessionId, frame.id), frame)
         await this.files.remove(this.framePath(sourceSessionId, frameId))
         targetIndex.push(this.summarize(frame))
+        for (const message of frame.messages) movingFingerprints.add(message.fingerprint)
       }
 
       const remaining = sourceIndex.filter((summary) => !moving.has(summary.id))
       targetIndex.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       await this.writeIndex(sourceSessionId, remaining)
       await this.writeIndex(targetSessionId, targetIndex)
+
+      // 标注跟随消息走：只把「被移动帧」里出现指纹的标注并入目标会话，
+      // 既让 keep/drop 决定随消息迁移，又不违反「跨会话不继承」。
+      if (movingFingerprints.size > 0) {
+        const sourceSelection = await this.readSelectionFile(sourceSessionId)
+        const incoming: Record<string, Annotation> = {}
+        for (const [fingerprint, annotation] of Object.entries(sourceSelection.annotations)) {
+          if (movingFingerprints.has(fingerprint)) incoming[fingerprint] = annotation
+        }
+        if (Object.keys(incoming).length > 0) {
+          const targetSelection = await this.readSelectionFile(targetSessionId)
+          const merged = mergeAnnotations(targetSelection.annotations, incoming)
+          targetSelection.annotations = merged.annotations
+          targetSelection.updatedAt = this.now().toISOString()
+          await this.files.writeJson(this.sidecarPath(targetSessionId), targetSelection)
+        }
+      }
 
       source.frameCount = remaining.length
       target.frameCount = targetIndex.length

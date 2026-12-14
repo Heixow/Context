@@ -1,5 +1,6 @@
-import { createHash } from 'node:crypto'
 import type { ContentBlock, MessageRole } from '../types'
+import { isRecord } from './guards'
+import { sha256Hex } from './sha256'
 
 /**
  * 消息指纹（消息指纹 = 忽略元字段后对 role + 内容计算的稳定哈希）。
@@ -9,10 +10,6 @@ import type { ContentBlock, MessageRole } from '../types'
  * - 忽略 id / 时间等元字段，只取 role 与内容块。
  * - 对象键排序后再序列化，保证字段顺序不同也得到相同指纹。
  */
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 /** 递归规范化：数组保持顺序，对象键排序，标量原样返回。 */
 export function canonicalize(value: unknown): unknown {
@@ -29,5 +26,5 @@ export function canonicalize(value: unknown): unknown {
 
 export function fingerprint(role: MessageRole, blocks: ContentBlock[]): string {
   const payload = JSON.stringify({ role, blocks: canonicalize(blocks) })
-  return createHash('sha256').update(payload).digest('hex').slice(0, 32)
+  return sha256Hex(payload).slice(0, 32)
 }

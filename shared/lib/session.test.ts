@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import type { Annotation, CapturedFrame } from '../types'
-import { mergeAnnotations, mergeFrames } from './session'
+import type { Annotation } from '../types'
+import { mergeAnnotations } from './session'
 
 function annotation(decision: 'keep' | 'drop', updatedAt: string): Annotation {
   return {
@@ -11,20 +11,6 @@ function annotation(decision: 'keep' | 'drop', updatedAt: string): Annotation {
     role: 'user',
     preview: 'x',
     updatedAt
-  }
-}
-
-function makeFrame(id: string, createdAt: string): CapturedFrame {
-  return {
-    id,
-    sessionId: 'ses_1',
-    source: 'proxy',
-    createdAt,
-    model: 'm',
-    system: null,
-    tools: [],
-    messages: [],
-    request: { endpoint: '/v1/chat/completions', stream: true }
   }
 }
 
@@ -57,19 +43,5 @@ describe('mergeAnnotations', () => {
     expect(
       mergeAnnotations(target, incoming, { strategy: 'incoming-wins' }).annotations.fp.decision
     ).toBe('keep')
-  })
-})
-
-describe('mergeFrames', () => {
-  it('deduplicates by id with incoming winning and sorts by createdAt', () => {
-    const target = [makeFrame('a', '2026-01-03T00:00:00.000Z')]
-    const incoming = [
-      makeFrame('b', '2026-01-01T00:00:00.000Z'),
-      makeFrame('a', '2026-01-02T00:00:00.000Z')
-    ]
-
-    const merged = mergeFrames(target, incoming)
-    expect(merged.map((f) => f.id)).toEqual(['b', 'a'])
-    expect(merged.find((f) => f.id === 'a')?.createdAt).toBe('2026-01-02T00:00:00.000Z')
   })
 })

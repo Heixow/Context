@@ -1,9 +1,9 @@
-import type { Annotation, CapturedFrame } from '../types'
+import type { Annotation } from '../types'
 
 /**
  * 会话归并（README 2 / team-division C 线）：
  * 代理捕获的帧由用户手动合并到目标会话，伴随的标注也需要一并归并。
- * 纯函数，不含任何 I/O；写入由 B 线的 SessionStore 负责。
+ * 纯函数，不含任何 I/O；由 B 线的 `SessionStore.moveFrames` 调用。
  */
 
 export interface AnnotationMergeOptions {
@@ -58,18 +58,4 @@ export function mergeAnnotations(
   }
 
   return { annotations: merged, conflicts }
-}
-
-/**
- * 合并两个帧集合：按 id 去重（incoming 覆盖 target），再按 createdAt 升序排列。
- * 帧是「有序集合」，时间升序保证会话语义连续。
- */
-export function mergeFrames(target: CapturedFrame[], incoming: CapturedFrame[]): CapturedFrame[] {
-  const byId = new Map<string, CapturedFrame>()
-  for (const frame of target) byId.set(frame.id, frame)
-  for (const frame of incoming) byId.set(frame.id, frame)
-  return [...byId.values()].sort((a, b) => {
-    const byTime = a.createdAt.localeCompare(b.createdAt)
-    return byTime !== 0 ? byTime : a.id.localeCompare(b.id)
-  })
 }

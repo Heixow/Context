@@ -13,6 +13,7 @@ import EmptyState from '@/components/EmptyState'
 import ErrorState from '@/components/ErrorState'
 import MergeBar from '@/components/MergeBar'
 import ExportDialog from '@/components/ExportDialog'
+import SettingsDialog from '@/components/SettingsDialog'
 import { useContextData } from '@/hooks/useContextData'
 import type { MockMessage } from '@/mocks/frame'
 
@@ -40,6 +41,7 @@ export default function App() {
     new URLSearchParams(window.location.search).get('view')
   )
   const [exportOpen, setExportOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const data = useContextData()
   const params = new URLSearchParams(window.location.search)
   const status = params.get('state') ?? data.status
@@ -114,6 +116,7 @@ export default function App() {
             onChangePolicy={data.setPolicy}
             onOpenKit={openKit}
             onOpenExport={() => setExportOpen(true)}
+            onOpenSettings={() => setSettingsOpen(true)}
             frameLabel={frameLabel}
           />
           <TelemetryBar frame={data.frame} frameLabel={frameLabel} isMock={data.isMock} />
@@ -194,6 +197,9 @@ export default function App() {
               onExport={data.exportSession}
               onClose={closeExport}
             />
+          )}
+          {settingsOpen && (
+            <SettingsDialog isMock={data.isMock} onClose={() => setSettingsOpen(false)} />
           )}
         </>
       )}

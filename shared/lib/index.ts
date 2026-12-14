@@ -7,15 +7,15 @@
 
 export { createSharedEngine } from './engine'
 
+export { isRecord } from './guards'
 export { fingerprint, canonicalize } from './fingerprint'
-export { estimateTokens, normalizeUsage } from './tokens'
+export { estimateTokens, normalizeUsage, usageFromWire } from './tokens'
 export { mergeSelection, applyMatches } from './selection'
 export { validate } from './validate'
 export { createMessage, messageText, messagePreview } from './message'
 export type { MessageDeps } from './message'
 export { isToolCall, isToolResult, isTextBlock, blocksToText, blocksToPlainText } from './blocks'
 export {
-  isRecord,
   contentBlocks,
   parseTools,
   parseChatRequestBody,
@@ -25,5 +25,4 @@ export {
 } from './parse'
 export type { ParsedRequest, RequestBuildInput } from './parse'
 export { buildSeed, buildMarkdown } from './export'
-export { parseTranscript } from './transcript'
-export { mergeAnnotations, mergeFrames } from './session'
+export { mergeAnnotations } from './session'

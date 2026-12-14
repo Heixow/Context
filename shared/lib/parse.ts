@@ -1,6 +1,7 @@
 import type { CapturedMessage, ContentBlock, FrameRequest, ToolDefinition } from '../types'
 import { blocksToText, isToolCall, isToolResult } from './blocks'
 import { createMessage, type MessageDeps } from './message'
+import { isRecord } from './guards'
 
 export interface ParsedRequest {
   model: string
@@ -19,9 +20,7 @@ export interface RequestBuildInput {
   stream: boolean
 }
 
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+export { isRecord }
 
 /**
  * 把 OpenAI 兼容的 content 解析为内容块。

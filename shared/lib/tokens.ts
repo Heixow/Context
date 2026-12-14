@@ -1,4 +1,5 @@
 import type { TokenUsage } from '../types'
+import { isRecord } from './guards'
 
 /**
  * 粗略 token 估算。
@@ -37,4 +38,23 @@ export function normalizeUsage(input: {
     totalTokens: input.totalTokens ?? promptTokens + completionTokens,
     source: fromApi ? 'api' : 'estimate'
   }
+}
+
+/**
+ * 从上游响应里解析 usage（OpenAI 兼容的 snake_case 字段）。
+ * 同时兼容两种入参形状：直接给 `{ prompt_tokens, ... }`，或给 `{ usage: { prompt_tokens, ... } }`。
+ * 主进程流式客户端与代理嗅探器都走这里，避免重复实现。
+ */
+export function usageFromWire(raw: unknown): TokenUsage | null {
+  if (!isRecord(raw)) return null
+  const usage = isRecord(raw.usage) ? raw.usage : raw
+  const promptTokens = typeof usage.prompt_tokens === 'number' ? usage.prompt_tokens : undefined
+  const completionTokens =
+    typeof usage.completion_tokens === 'number' ? usage.completion_tokens : undefined
+  if (promptTokens === undefined && completionTokens === undefined) return null
+  return normalizeUsage({
+    promptTokens,
+    completionTokens,
+    totalTokens: typeof usage.total_tokens === 'number' ? usage.total_tokens : undefined
+  })
 }

@@ -1,7 +1,8 @@
 import type { CapturedMessage, FrameRequest, TokenUsage, ToolDefinition } from '../../shared/types'
 import { AppError, isAbortError, isAppError } from './errors'
 import { SseDecoder } from './sse'
-import { buildRequestBody, isRecord } from './wire'
+import { buildRequestBody } from './wire'
+import { isRecord, usageFromWire } from '@shared/lib'
 
 export interface ChatRequest {
   model: string
@@ -48,23 +49,6 @@ export interface HttpChatClientOptions {
 function chatCompletionsUrl(baseUrl: string): string {
   const trimmed = baseUrl.replace(/\/+$/, '')
   return trimmed.endsWith('/chat/completions') ? trimmed : `${trimmed}/chat/completions`
-}
-
-function usageFrom(raw: unknown): TokenUsage | undefined {
-  if (!isRecord(raw)) return undefined
-  const promptTokens = typeof raw.prompt_tokens === 'number' ? raw.prompt_tokens : undefined
-  const completionTokens =
-    typeof raw.completion_tokens === 'number' ? raw.completion_tokens : undefined
-  if (promptTokens === undefined && completionTokens === undefined) return undefined
-  return {
-    promptTokens: promptTokens ?? 0,
-    completionTokens: completionTokens ?? 0,
-    totalTokens:
-      typeof raw.total_tokens === 'number'
-        ? raw.total_tokens
-        : (promptTokens ?? 0) + (completionTokens ?? 0),
-    source: 'api'
-  }
 }
 
 function textFromContent(content: unknown): string {
@@ -122,7 +106,7 @@ function emptyState(): DeltaState {
 
 function applyChunk(state: DeltaState, chunk: unknown): string {
   if (!isRecord(chunk)) return ''
-  if (chunk.usage) state.usage = usageFrom(chunk.usage) ?? state.usage
+  if (chunk.usage) state.usage = usageFromWire(chunk.usage) ?? state.usage
 
   if (!Array.isArray(chunk.choices) || chunk.choices.length === 0) return ''
   const choice = chunk.choices[0]

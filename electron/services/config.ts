@@ -7,6 +7,7 @@ import type {
   RetentionConfig
 } from '../../shared/types'
 import type { ConnectionTestResult } from '../../shared/ipc'
+import { isRecord } from '@shared/lib'
 import { AppError } from './errors'
 import { JsonFileStore } from './json-store'
 import type { FileSecretStore } from './secret-store'
@@ -39,10 +40,6 @@ const SENSITIVE_HEADERS = new Set([
   'proxy-authorization',
   'cookie'
 ])
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function normalizeBaseUrl(value: unknown, fallback: string): string {
   if (typeof value !== 'string') return fallback

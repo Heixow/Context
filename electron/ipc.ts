@@ -14,6 +14,7 @@ import type {
   SelectionSetInput
 } from '../shared/types'
 import type { Engine } from '../shared/engine'
+import { isRecord } from '@shared/lib'
 import type { ChatPipeline } from './services/chat-pipeline'
 import type { ConfigStore } from './services/config'
 import { AppError, toErrorPayload } from './services/errors'
@@ -31,10 +32,6 @@ export interface IpcDependencies {
   getWindow: () => BrowserWindow | null
   emit: (event: AppEvent) => void
   now?: () => Date
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function requireRecord(value: unknown, field: string): Record<string, unknown> {

@@ -1,27 +1,5 @@
 import type { TokenUsage } from '../../shared/types'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function extractUsage(value: unknown): TokenUsage | null {
-  if (!isRecord(value) || !isRecord(value.usage)) return null
-  const usage = value.usage
-  const promptTokens = typeof usage.prompt_tokens === 'number' ? usage.prompt_tokens : undefined
-  const completionTokens =
-    typeof usage.completion_tokens === 'number' ? usage.completion_tokens : undefined
-  if (promptTokens === undefined && completionTokens === undefined) return null
-  const totalTokens =
-    typeof usage.total_tokens === 'number'
-      ? usage.total_tokens
-      : (promptTokens ?? 0) + (completionTokens ?? 0)
-  return {
-    promptTokens: promptTokens ?? 0,
-    completionTokens: completionTokens ?? 0,
-    totalTokens,
-    source: 'api'
-  }
-}
+import { usageFromWire } from '@shared/lib'
 
 /**
  * 从 SSE 响应尾部嗅探 usage，不消费、不缓存整条响应。
@@ -62,7 +40,7 @@ export class UsageSniffer {
     const trimmed = text.trim()
     if (!trimmed || trimmed.startsWith('data:')) return null
     try {
-      return extractUsage(JSON.parse(trimmed))
+      return usageFromWire(JSON.parse(trimmed))
     } catch {
       return null
     }

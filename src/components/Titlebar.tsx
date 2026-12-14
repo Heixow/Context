@@ -8,6 +8,7 @@ interface TitlebarProps {
   onChangePolicy: (policy: 'auto' | 'suggest') => void
   onOpenKit: () => void
   onOpenExport: () => void
+  onOpenSettings: () => void
   frameLabel?: string
 }
 
@@ -19,6 +20,7 @@ export default function Titlebar({
   onChangePolicy,
   onOpenKit,
   onOpenExport,
+  onOpenSettings,
   frameLabel
 }: TitlebarProps) {
   return (
@@ -50,6 +52,9 @@ export default function Titlebar({
             仅建议
           </button>
         </div>
+        <button type="button" className="theme-btn" onClick={onOpenSettings}>
+          设置
+        </button>
         <button type="button" className="theme-btn" onClick={onOpenExport}>
           导出
         </button>
