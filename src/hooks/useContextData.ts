@@ -181,13 +181,17 @@ export function useContextData(): ContextData {
   const openSession = useCallback(
     async (sessionId: string, preferredFrameId?: string) => {
       const token = ++loadTokenRef.current
+      const switchedSession = sessionRef.current !== sessionId
       setSelectedSessionId(sessionId)
       sessionRef.current = sessionId
-      setFrames([])
-      setRawFrame(null)
-      setSelection(null)
-      setSelectedFrameId(null)
-      frameRef.current = null
+      if (switchedSession) {
+        // 同一会话内刷新时保留当前画面，避免捕获/完成时闪白。
+        setFrames([])
+        setRawFrame(null)
+        setSelection(null)
+        setSelectedFrameId(null)
+        frameRef.current = null
+      }
       try {
         const framesResult = await window.api.frames.list(sessionId)
         if (token !== loadTokenRef.current) return
@@ -334,12 +338,14 @@ export function useContextData(): ContextData {
         sessionRef.current = result.data.sessionId
         setSelectedSessionId(result.data.sessionId)
         activeRequestRef.current = result.data.requestId
+        // 立即打开本轮的新帧，保证发送后视图切到最新对话，而不是停留在旧帧。
+        void openFrame(result.data.sessionId, result.data.frameId)
         return { status: 'started' }
       } catch (cause) {
         return { status: 'error', message: toMessage(cause) }
       }
     },
-    [forceMock]
+    [forceMock, openFrame]
   )
 
   const clearChatError = useCallback(() => setChatError(undefined), [])
@@ -459,9 +465,11 @@ export function useContextData(): ContextData {
       }
       if (event.type === 'frames:changed') {
         if (!sessionRef.current || event.sessionId === sessionRef.current) {
+          // 新捕获或本轮完成时一律切到最新帧；移动/淘汰时尽量停留在当前帧。
+          const preferLatest = event.reason === 'captured' || event.reason === 'completed'
           void openSession(
             event.sessionId,
-            event.sessionId === sessionRef.current ? (frameRef.current ?? undefined) : undefined
+            preferLatest ? undefined : (frameRef.current ?? undefined)
           )
         } else {
           void (async () => {

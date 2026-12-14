@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import MessageCard from '@/components/MessageCard'
 import type { MockMessage } from '@/mocks/frame'
@@ -35,24 +35,45 @@ export default function Timeline({
     return () => cancelAnimationFrame(frameId)
   }, [activeIndex, virtualizer])
 
-  const scrollAnchorRef = useRef<{ id: string; textLength: number }>({ id: '', textLength: 0 })
+  const last = messages.at(-1)
+  const lastId = last?.id ?? ''
+  const lastBlock = last?.blocks?.[0]
+  const lastTextLength = lastBlock?.type === 'text' ? lastBlock.text.length : 0
+
+  // 多轮滚动：虚拟列表的行高是动态测量的，首次 scrollToIndex 时下方行还没量准，
+  // 单次调用经常停在半路。这里连续几帧同时用 scrollToIndex 和 scrollTop 兜底。
+  const scrollToLatest = useCallback(() => {
+    const index = messages.length - 1
+    if (index < 0) return
+    let passes = 0
+    const run = () => {
+      const element = scrollRef.current
+      if (!element) return
+      virtualizer.scrollToIndex(index, { align: 'end' })
+      element.scrollTop = element.scrollHeight
+      passes += 1
+      if (passes < 4) requestAnimationFrame(run)
+    }
+    requestAnimationFrame(run)
+  }, [messages.length, virtualizer])
+
+  const scrollAnchorRef = useRef<{ id: string; length: number; count: number }>({
+    id: '',
+    length: 0,
+    count: 0
+  })
 
   useEffect(() => {
-    const last = messages.at(-1)
-    const lastId = last?.id ?? ''
-    const lastBlock = last?.blocks?.[0]
-    const textLength =
-      lastId === 'streaming' && lastBlock?.type === 'text' ? lastBlock.text.length : 0
-
+    if (messages.length === 0) return
     const anchor = scrollAnchorRef.current
-    const isNewMessage = lastId !== anchor.id
-    const streamingGrew = lastId === 'streaming' && textLength > anchor.textLength
+    const changed =
+      lastId !== anchor.id || lastTextLength > anchor.length || messages.length !== anchor.count
     anchor.id = lastId
-    anchor.textLength = textLength
-
-    if (!isNewMessage && !streamingGrew) return
-    virtualizer.scrollToIndex(Math.max(0, messages.length - 1), { align: 'end' })
-  }, [messages, virtualizer])
+    anchor.length = lastTextLength
+    anchor.count = messages.length
+    if (!changed) return
+    scrollToLatest()
+  }, [lastId, lastTextLength, messages.length, scrollToLatest])
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const last = messages.length - 1
