@@ -114,9 +114,12 @@ function Overview({ frame }: { frame: MockFrame }) {
   )
 }
 
+const fixedNote = '系统提示和工具定义是请求的固定结构，只能查看，不能移除。'
+
 function SystemPanel({ blocks }: { blocks: MockSystemBlock[] }) {
   return (
     <div className="inspector-body">
+      <div className="inspector-note">{fixedNote}</div>
       {blocks.map((block) => (
         <div className="inspector-item" key={block.id}>
           <div className="inspector-item-head">
@@ -126,7 +129,6 @@ function SystemPanel({ blocks }: { blocks: MockSystemBlock[] }) {
           <p className="inspector-text">{block.text}</p>
         </div>
       ))}
-      <div className="inspector-note">系统提示会始终保留，不会被移除。</div>
     </div>
   )
 }
@@ -134,6 +136,7 @@ function SystemPanel({ blocks }: { blocks: MockSystemBlock[] }) {
 function ToolsPanel({ tools }: { tools: MockToolDef[] }) {
   return (
     <div className="inspector-body">
+      <div className="inspector-note">{fixedNote}</div>
       {tools.map((tool) => (
         <div className="inspector-item" key={tool.name}>
           <div className="inspector-item-head">
@@ -144,7 +147,6 @@ function ToolsPanel({ tools }: { tools: MockToolDef[] }) {
           <pre className="code inspector-code">{tool.schema}</pre>
         </div>
       ))}
-      <div className="inspector-note">工具定义始终保留；移除后，模型就没有办法调用这个工具了。</div>
     </div>
   )
 }
