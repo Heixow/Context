@@ -15,8 +15,8 @@ import type { FileSecretStore } from './secret-store'
 export const DEFAULT_CONFIG: AppConfig = {
   version: 1,
   provider: {
-    baseUrl: 'https://api.openai.com/v1',
-    model: 'gpt-4o-mini',
+    baseUrl: 'https://api.deepseek.com',
+    model: 'deepseek-chat',
     stream: true
   },
   matching: {
@@ -25,7 +25,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   proxy: {
     enabled: false,
     port: 8787,
-    upstreamBaseUrl: 'https://api.openai.com'
+    upstreamBaseUrl: 'https://api.deepseek.com'
   },
   retention: {
     maxFramesPerSession: 500

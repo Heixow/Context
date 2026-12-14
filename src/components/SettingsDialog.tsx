@@ -188,7 +188,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
               <input
                 value={form.baseUrl}
                 onChange={(event) => setForm((f) => ({ ...f, baseUrl: event.target.value }))}
-                placeholder="例如 https://api.openai.com/v1"
+                placeholder="例如 https://api.deepseek.com"
               />
             </label>
             <label className="settings-field">
@@ -196,7 +196,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
               <input
                 value={form.model}
                 onChange={(event) => setForm((f) => ({ ...f, model: event.target.value }))}
-                placeholder="例如 gpt-4o-mini"
+                placeholder="例如 deepseek-chat"
               />
             </label>
             <details className="settings-advanced">
@@ -314,7 +314,7 @@ export default function SettingsDialog({ isMock, onClose }: SettingsDialogProps)
                   onChange={(event) =>
                     setForm((f) => ({ ...f, upstreamBaseUrl: event.target.value }))
                   }
-                  placeholder="例如 https://api.openai.com"
+                  placeholder="例如 https://api.deepseek.com"
                 />
               </label>
             </div>
