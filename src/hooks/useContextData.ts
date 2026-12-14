@@ -115,6 +115,32 @@ export function useContextData(): ContextData {
 
   const sessionRef = useRef<string | null>(null)
   const frameRef = useRef<string | null>(null)
+  const streamBufferRef = useRef('')
+  const streamTimerRef = useRef<number | null>(null)
+
+  const flushStream = useCallback(() => {
+    streamTimerRef.current = null
+    const chunk = streamBufferRef.current
+    if (!chunk) return
+    streamBufferRef.current = ''
+    setStreamingText((previous) => previous + chunk)
+  }, [])
+
+  const clearStream = useCallback(() => {
+    if (streamTimerRef.current !== null) {
+      window.clearTimeout(streamTimerRef.current)
+      streamTimerRef.current = null
+    }
+    streamBufferRef.current = ''
+    setStreamingText('')
+  }, [])
+
+  useEffect(
+    () => () => {
+      if (streamTimerRef.current !== null) window.clearTimeout(streamTimerRef.current)
+    },
+    []
+  )
 
   const fail = useCallback((cause: unknown) => {
     setError(toMessage(cause))
@@ -374,16 +400,19 @@ export function useContextData(): ContextData {
     if (forceMock) return
     return window.api.events.on((event) => {
       if (event.type === 'chat:delta') {
-        setStreamingText((previous) => previous + event.delta)
+        streamBufferRef.current += event.delta
+        if (streamTimerRef.current === null) {
+          streamTimerRef.current = window.setTimeout(flushStream, 80)
+        }
         return
       }
       if (event.type === 'chat:done') {
-        setStreamingText('')
+        clearStream()
         void openSession(event.sessionId, event.frameId)
         return
       }
       if (event.type === 'chat:error') {
-        setStreamingText('')
+        clearStream()
         setChatError(event.error.message)
         return
       }
@@ -396,7 +425,7 @@ export function useContextData(): ContextData {
         }
       }
     })
-  }, [forceMock, openSession])
+  }, [forceMock, openSession, flushStream, clearStream])
 
   const displaySessions = useMemo(() => {
     if (forceMock) return mock.sessions

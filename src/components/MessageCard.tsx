@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { MockBlock, MockMessage } from '@/mocks/frame'
 import { formatNumber } from '@/utils/format'
 
@@ -42,10 +43,10 @@ function renderBlock(block: MockBlock, index: number) {
 
 interface MessageCardProps {
   message: MockMessage
-  onToggleDecision?: () => void
+  onToggleDecision?: (message: MockMessage) => void
 }
 
-export default function MessageCard({ message, onToggleDecision }: MessageCardProps) {
+function MessageCard({ message, onToggleDecision }: MessageCardProps) {
   return (
     <article className={message.dropped ? 'msg msg-dropped' : 'msg'}>
       <div className="msg-head">
@@ -61,7 +62,7 @@ export default function MessageCard({ message, onToggleDecision }: MessageCardPr
             type="button"
             className={message.dropped ? 'decision-btn decision-on' : 'decision-btn'}
             aria-pressed={message.dropped ?? false}
-            onClick={onToggleDecision}
+            onClick={() => onToggleDecision(message)}
           >
             {message.dropped ? '恢复' : '丢弃'}
           </button>
@@ -71,3 +72,5 @@ export default function MessageCard({ message, onToggleDecision }: MessageCardPr
     </article>
   )
 }
+
+export default memo(MessageCard)

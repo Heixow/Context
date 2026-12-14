@@ -10,16 +10,16 @@
   --ink: #0b1520;
   --muted: #5a6b7b;
   --line: rgba(30, 70, 100, 0.16);
-  --accent: #b45309;
+  --accent: #a34a05;
   --accent-ink: #ffffff;
   --bar-bg: #d8e2ea;
-  --tag-bg: rgba(180, 83, 9, 0.1);
-  --tag-ink: #b45309;
+  --tag-bg: rgba(163, 74, 5, 0.1);
+  --tag-ink: #a34a05;
   --drop-bg: rgba(163, 32, 32, 0.1);
   --drop-ink: #a32020;
-  --ok: #b45309;
+  --ok: #a34a05;
   --grid: rgba(30, 70, 100, 0.06);
-  --glow: rgba(180, 83, 9, 0.08);
+  --glow: rgba(163, 74, 5, 0.08);
   --scan: rgba(0, 0, 0, 0.06);
 
   --radius: 4px;

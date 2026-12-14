@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import type { MockFrame, MockSystemBlock, MockToolDef } from '@/mocks/frame'
 import { formatNumber, formatPercent } from '@/utils/format'
 
@@ -152,7 +152,7 @@ function Overview({ frame }: { frame: MockFrame }) {
 
 function SystemPanel({ blocks }: { blocks: MockSystemBlock[] }) {
   return (
-    <div className="inspector-body" role="tabpanel" aria-label="SYSTEM 面板">
+    <div className="inspector-body">
       {blocks.map((block) => (
         <div className="inspector-item" key={block.id}>
           <div className="inspector-item-head">
@@ -169,7 +169,7 @@ function SystemPanel({ blocks }: { blocks: MockSystemBlock[] }) {
 
 function ToolsPanel({ tools }: { tools: MockToolDef[] }) {
   return (
-    <div className="inspector-body" role="tabpanel" aria-label="TOOLS 面板">
+    <div className="inspector-body">
       {tools.map((tool) => (
         <div className="inspector-item" key={tool.name}>
           <div className="inspector-item-head">
@@ -192,26 +192,51 @@ interface InspectorProps {
 export default function Inspector({ frame }: InspectorProps) {
   const [tab, setTab] = useState<Tab>('overview')
 
+  const handleTabKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next: number | null = null
+    if (event.key === 'ArrowRight') next = (index + 1) % tabs.length
+    else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = tabs.length - 1
+    if (next === null) return
+    event.preventDefault()
+    setTab(tabs[next].key)
+    const nodes =
+      event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+    nodes?.[next]?.focus()
+  }
+
   return (
     <aside className="inspector" aria-label="上下文检查器">
       <div className="tabs" role="tablist" aria-label="检查器视图">
-        {tabs.map((item) => (
+        {tabs.map((item, index) => (
           <button
             key={item.key}
             type="button"
             role="tab"
+            id={`tab-${item.key}`}
+            aria-controls={`panel-${item.key}`}
             aria-selected={tab === item.key}
+            tabIndex={tab === item.key ? 0 : -1}
             className={tab === item.key ? 'tab-on' : undefined}
             onClick={() => setTab(item.key)}
+            onKeyDown={(event) => handleTabKey(event, index)}
           >
             {item.label}
           </button>
         ))}
       </div>
 
-      {tab === 'overview' && <Overview frame={frame} />}
-      {tab === 'system' && <SystemPanel blocks={frame.system} />}
-      {tab === 'tools' && <ToolsPanel tools={frame.tools} />}
+      <div
+        role="tabpanel"
+        id={`panel-${tab}`}
+        aria-labelledby={`tab-${tab}`}
+        className="inspector-panel"
+      >
+        {tab === 'overview' && <Overview frame={frame} />}
+        {tab === 'system' && <SystemPanel blocks={frame.system} />}
+        {tab === 'tools' && <ToolsPanel tools={frame.tools} />}
+      </div>
     </aside>
   )
 }

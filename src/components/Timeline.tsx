@@ -29,6 +29,15 @@ export default function Timeline({ messages, onToggleDecision }: TimelineProps) 
     return () => cancelAnimationFrame(frameId)
   }, [activeIndex, virtualizer])
 
+  const previousCountRef = useRef(messages.length)
+
+  useEffect(() => {
+    const appended = messages.length > previousCountRef.current
+    previousCountRef.current = messages.length
+    if (!appended || messages.at(-1)?.id !== 'streaming') return
+    virtualizer.scrollToIndex(messages.length - 1, { align: 'end' })
+  }, [messages, virtualizer])
+
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const last = messages.length - 1
     let next: number
@@ -94,10 +103,7 @@ export default function Timeline({ messages, onToggleDecision }: TimelineProps) 
                   if (element) virtualizer.measureElement(element)
                 }}
               >
-                <MessageCard
-                  message={message}
-                  onToggleDecision={onToggleDecision ? () => onToggleDecision(message) : undefined}
-                />
+                <MessageCard message={message} onToggleDecision={onToggleDecision} />
               </div>
             )
           })}

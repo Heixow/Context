@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import Titlebar, { type Theme } from '@/components/Titlebar'
 import TelemetryBar from '@/components/TelemetryBar'
 import Sidebar from '@/components/Sidebar'
@@ -41,16 +41,23 @@ export default function App() {
     .find((session) => session.active)
     ?.frames?.find((frame) => frame.active)?.label
 
-  const handleToggleDecision = (message: MockMessage) => {
-    if (!message.fingerprint) return
-    data.setDecision({
-      messageId: message.id,
-      fingerprint: message.fingerprint,
-      role: message.originalRole ?? 'assistant',
-      preview: message.preview ?? '',
-      decision: message.dropped ? 'keep' : 'drop'
-    })
-  }
+  const { setDecision } = data
+
+  const handleToggleDecision = useCallback(
+    (message: MockMessage) => {
+      if (!message.fingerprint) return
+      setDecision({
+        messageId: message.id,
+        fingerprint: message.fingerprint,
+        role: message.originalRole ?? 'assistant',
+        preview: message.preview ?? '',
+        decision: message.dropped ? 'keep' : 'drop'
+      })
+    },
+    [setDecision]
+  )
+
+  const closeExport = useCallback(() => setExportOpen(false), [])
 
   const messages = useMemo<MockMessage[]>(() => {
     if (!data.streamingText) return data.frame.messages
@@ -146,7 +153,7 @@ export default function App() {
             <ExportDialog
               sessionTitle={data.frame.title}
               onExport={data.exportSession}
-              onClose={() => setExportOpen(false)}
+              onClose={closeExport}
             />
           )}
         </>
